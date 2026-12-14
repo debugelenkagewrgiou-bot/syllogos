@@ -27,12 +27,7 @@ const DEFAULT_CARDS = [
     place: 'Η μουσική μας παράδοση',
     photo: '/images/4.png',
   },
-  {
-    name: 'Εκδηλώσεις',
-    role: 'Χοροί · Καζανέματα · Μουσικές βραδιές',
-    place: 'Κρητικό Αντάμωμα Κορινθίας',
-    photo: '/images/7.png',
-  },
+
 ]
 const POSE = [
   { x: -1.08, y: 0.1, z: -60, rz: -16, ry: 22, curl: 7 },

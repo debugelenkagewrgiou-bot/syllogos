@@ -125,30 +125,31 @@ export default function SyllogosPage() {
         </div>
       </section>
 
-      <section className="bg-[#123C56] px-[6vw] py-24 text-[#F8F5EC] md:py-32">
-        <p className="mb-6 text-xs uppercase tracking-[0.25em] text-[#C7A15A]">
-          Η παράδοση μας ενώνει
-        </p>
+      
+      <section className="bg-transparent px-[6vw] py-24 text-[#123C56] md:py-32">
+  <p className="mb-6 text-xs uppercase tracking-[0.25em] text-[#9E2638]">
+    Η παράδοση μας ενώνει
+  </p>
 
-        <h2 className="max-w-4xl text-[clamp(2.5rem,6vw,5.5rem)] leading-[0.98] font-medium tracking-[-0.045em]">
-          Δεν χρειάζεται να είσαι από την Κρήτη για να νιώσεις κομμάτι της παρέας μας.
-        </h2>
+  <h2 className="max-w-4xl text-[clamp(2.5rem,6vw,5.5rem)] leading-[0.98] font-medium tracking-[-0.045em]">
+    Δεν χρειάζεται να είσαι από την Κρήτη για να νιώσεις κομμάτι της παρέας μας.
+  </h2>
 
-        <p className="mt-8 max-w-xl text-base leading-7 text-white/75">
-          Η αγάπη για τον πολιτισμό δεν έχει σύνορα.
-          Στον σύλλογό μας όλοι είναι ευπρόσδεκτοι να
-          γνωρίσουν την κρητική παράδοση, να συμμετέχουν
-          στις δράσεις μας και να γίνουν μέρος της κοινότητάς μας.
-        </p>
+  <p className="mt-8 max-w-xl text-base leading-7 text-[#123C56]/75">
+    Η αγάπη για τον πολιτισμό δεν έχει σύνορα.
+    Στον σύλλογό μας όλοι είναι ευπρόσδεκτοι να
+    γνωρίσουν την κρητική παράδοση, να συμμετέχουν
+    στις δράσεις μας και να γίνουν μέρος της κοινότητάς μας.
+  </p>
 
-        <a
-          href="/epikoinonia"
-          className="mt-10 inline-flex items-center gap-4 border-b border-[#C7A15A]/70 pb-2 text-sm transition-colors hover:border-[#C7A15A]"
-        >
-          Έλα στην παρέα μας
-          <span aria-hidden="true">→</span>
-        </a>
-      </section>
+  <a
+    href="/epikoinonia"
+    aria-label="Έλα στην παρέα μας"
+    className="mt-10 inline-flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#C7A15A] bg-transparent transition-all duration-300 hover:bg-[#C7A15A]/15 hover:scale-105"
+  >
+  Γίνε μέλος
+  </a>
+</section>
     </main>
   );
 }

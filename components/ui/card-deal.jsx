@@ -3,13 +3,12 @@
 
 import { useEffect, useRef } from "react";
 
-const SEG = 24;
+const SEG = 16;
 const HALF = SEG / 2;
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t) => t * t * (3 - 2 * t);
 
-/** A card's face: plain, the same face filled with the light under a soft mask, and the shading. */
 function Face({ card }) {
   return (
     <>
@@ -55,7 +54,6 @@ function Face({ card }) {
   );
 }
 
-/** One strip of a card: its slice of the face, and the next strip hinged on its far edge. */
 function Strip({ card, side, k }) {
   const a = side > 0 ? 0.5 + k / SEG : 0.5 - (k + 1) / SEG;
   const b = 1 - a - 1 / SEG;
@@ -99,17 +97,14 @@ function Strip({ card, side, k }) {
   );
 }
 
-/**
- * Cards dealt into a grid on the wind.
- */
 export function CardDeal({
   cards,
   columns = 2,
   aspect = 0.6,
   radius = 24,
   length = 3.6,
-  tint = "#0a45ff",
-  tintInk = "#ffffff",
+  tint = "#123C56",
+  tintInk = "#F8F5EC",
   curl = 100,
   headroom = 0.16,
   footroom = 0.12,
@@ -173,7 +168,6 @@ export function CardDeal({
       y: 0,
       tx: 0,
       ty: 0,
-      on: 0,
     };
 
     const layout = () => {
@@ -270,9 +264,10 @@ export function CardDeal({
         ? 1
         : clamp(-rect.top / Math.max(1, rect.height - H));
 
-      P = P < 0
-        ? target
-        : P + (target - P) * (1 - Math.exp(-dt * 7));
+      P =
+        P < 0
+          ? target
+          : P + (target - P) * (1 - Math.exp(-dt * 7));
 
       pane.style.setProperty("--p", P.toFixed(4));
 
@@ -380,15 +375,8 @@ export function CardDeal({
 
         const edge = Math.min(0.32, bend / 320).toFixed(3);
 
-        el.style.setProperty(
-          "--edge-r",
-          s < 0 ? edge : "0"
-        );
-
-        el.style.setProperty(
-          "--edge-l",
-          s < 0 ? "0" : edge
-        );
+        el.style.setProperty("--edge-r", s < 0 ? edge : "0");
+        el.style.setProperty("--edge-l", s < 0 ? "0" : edge);
 
         el.style.setProperty(
           "--fill",
@@ -486,13 +474,9 @@ export function CardDeal({
 
     return () => {
       cancelAnimationFrame(raf);
-
       io.disconnect();
-
       window.removeEventListener("scroll", wake);
-
       ro.disconnect();
-
       pane.removeEventListener("pointermove", onMove);
       pane.removeEventListener("pointerleave", onLeave);
     };

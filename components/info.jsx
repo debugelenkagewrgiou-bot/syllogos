@@ -147,17 +147,27 @@ function DemoContent(props = {}) {
         </div>
       </CardDeal>
 
+      {/* Τελικό μήνυμα και κουμπί προς τα τμήματα. */}
       <section
         id="epikoinonia"
-        className="flex min-h-[50svh] items-center justify-center bg-[#F8F5EC] px-5 text-center text-[#123C56]"
+        className="flex min-h-[50svh] flex-col items-center justify-center bg-[#F8F5EC] px-5 py-20 text-center text-[#123C56]"
       >
-        <p className="text-[clamp(2rem,4vw,2.75rem)] leading-[1.09] font-medium tracking-[-0.025em]">
-          Κρατάμε την παράδοση ζωντανή.
-          {" "}
-          <span className="text-[#9E2638]/75">
-            Με χορό, μουσική και πολιτισμό.
-          </span>
-        </p>
+        <Rise>
+          <p className="text-[clamp(2rem,4vw,2.75rem)] leading-[1.09] font-medium tracking-[-0.025em]">
+            Κρατάμε την παράδοση ζωντανή.
+            {" "}
+            <span className="text-[#9E2638]/75">
+              Με χορό, μουσική και πολιτισμό.
+            </span>
+          </p>
+
+          <a
+            href="/tmimata#tmimata"
+            className="mt-10 inline-flex items-center justify-center rounded-full border border-[#C7A15A] px-8 py-4 text-sm font-medium text-[#b44949] transition-all duration-300 hover:bg-[#37617a] hover:text-[#F8F5EC]"
+          >
+            Γνώρισε τα τμήματά μας
+          </a>
+        </Rise>
       </section>
     </main>
   );

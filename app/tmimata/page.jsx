@@ -1,417 +1,864 @@
 
-"use client";
+"use client"
+
+import React, { useEffect, useRef } from "react"
+import ClothWorksGallery from "@/components/ui/cloth-works-gallery"
+
+const departments = [
+  {
+    src: "/images/tmimata/1.jpg",
+    title: "Χοροί Ενηλίκων",
+    description:
+      "Γνώρισε την κρητική παράδοση μέσα από τον χορό. Τμήματα για αρχάριους, μεσαίους και προχωρημένους.",
+    tags: ["Αρχάριοι", "Μεσαίο", "Προχωρημένοι"],
+  },
+  {
+    src: "/images/tmimata/2.jpg",
+    title: "Γυναικείος Σόλο Χορός",
+    description:
+      "Ένα ξεχωριστό τμήμα αφιερωμένο στον γυναικείο ατομικό χορό, με μαθήματα για διαφορετικά επίπεδα.",
+    tags: ["Αρχάριο", "Μεσαίο", "Προχωρημένο"],
+  },
+  {
+    src: "/images/tmimata/3.jpg",
+    title: "Παιδικό Τμήμα",
+    description:
+      "Τα παιδιά έρχονται σε επαφή με την κρητική παράδοση, μαθαίνουν τα βήματα και γνωρίζουν τη χαρά της ομάδας.",
+    tags: ["Παιδιά", "Αρχάριοι", "Προχωρημένοι"],
+  },
+]
 
 const schedule = [
   {
     day: "Δευτέρα",
-    short: "ΔΕ",
     classes: [
-      { time: "20:00–21:00", group: "Ενηλίκων", level: "Μεσαίο" },
-      { time: "21:00–22:00", group: "Ενηλίκων", level: "Προχωρημένο" },
+      { time: "20:00 – 21:00", name: "Ενηλίκων", level: "Μεσαίο" },
+      { time: "21:00 – 22:00", name: "Ενηλίκων", level: "Προχωρημένο" },
     ],
   },
   {
     day: "Τρίτη",
-    short: "ΤΡ",
     classes: [
-      { time: "21:00–22:00", group: "Ενηλίκων", level: "Προχωρημένο" },
+      { time: "21:00 – 22:00", name: "Ενηλίκων", level: "Προχωρημένο" },
     ],
   },
   {
     day: "Τετάρτη",
-    short: "ΤΕ",
     classes: [
-      { time: "19:00–20:00", group: "Ενηλίκων", level: "Αρχάριο" },
-      { time: "20:00–21:00", group: "Γυναικείου ατομικού", level: "Αρχάριο" },
-      { time: "21:00–22:00", group: "Γυναικείου ατομικού", level: "Προχωρημένο" },
+      { time: "19:00 – 20:00", name: "Ενηλίκων", level: "Αρχάριο" },
+      {
+        time: "20:00 – 21:00",
+        name: "Γυναικείου ατομικού",
+        level: "Αρχάριο",
+      },
+      {
+        time: "21:00 – 22:00",
+        name: "Γυναικείου ατομικού",
+        level: "Προχωρημένο",
+      },
     ],
   },
   {
     day: "Πέμπτη",
-    short: "ΠΕ",
     classes: [
-      { time: "21:00–22:00", group: "Ενηλίκων", level: "Μεσαίο" },
+      { time: "21:00 – 22:00", name: "Ενηλίκων", level: "Μεσαίο" },
     ],
   },
   {
     day: "Παρασκευή",
-    short: "ΠΑ",
     classes: [
-      { time: "20:00–21:00", group: "Γυναικείου ατομικού", level: "Μεσαίο" },
-      { time: "21:00–22:00", group: "Γυναικείου ατομικού", level: "Προχωρημένο" },
+      {
+        time: "20:00 – 21:00",
+        name: "Γυναικείου ατομικού",
+        level: "Μεσαίο",
+      },
+      {
+        time: "21:00 – 22:00",
+        name: "Γυναικείου ατομικού",
+        level: "Προχωρημένο",
+      },
     ],
   },
   {
     day: "Σάββατο",
-    short: "ΣΑ",
     classes: [
-      { time: "17:00–18:00", group: "Παιδικό", level: "Αρχάριο" },
-      { time: "18:00–19:00", group: "Παιδικό", level: "Προχωρημένο" },
+      { time: "17:00 – 18:00", name: "Παιδικό", level: "Αρχάριο" },
+      { time: "18:00 – 19:00", name: "Παιδικό", level: "Προχωρημένο" },
     ],
   },
-];
+]
 
 const teachers = [
-  { name: "Νίκος Δασκαλάκης", role: "Δάσκαλος" },
-  { name: "Παναγιώτα Κουρεμένου", role: "Δασκάλα" },
-  { name: "Παναγιώτης Χουμάς", role: "Δάσκαλος" },
-];
+  {
+    name: "Νίκος Δασκαλάκης",
+    role: "Δάσκαλος",
+  },
+  {
+    name: "Παναγιώτα Κουρεμένου",
+    role: "Δασκάλα",
+  },
+  {
+    name: "Παναγιώτης Χουμάς",
+    role: "Δάσκαλος",
+  },
+]
+
+function Reveal({ children, className = "", delay = 0 }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const element = ref.current
+    if (!element) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          element.classList.add("tm-visible")
+          observer.unobserve(element)
+        }
+      },
+      { threshold: 0.12 }
+    )
+
+    observer.observe(element)
+
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div
+      ref={ref}
+      className={`tm-reveal ${className}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
+  )
+}
+
+function SectionHeading({ eyebrow, title, description, centered = false }) {
+  return (
+    <div className={`tm-heading ${centered ? "tm-centered" : ""}`}>
+      {eyebrow && <span className="tm-eyebrow">{eyebrow}</span>}
+      <h2>{title}</h2>
+      {description && <p>{description}</p>}
+    </div>
+  )
+}
 
 export default function TmimataPage() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#F8F5EC] text-[#17191B]">
+    <main className="tm-page">
       <style jsx global>{`
-        @keyframes riseIn {
-          from {
-            opacity: 0;
-            transform: translateY(35px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
+        .tm-page {
+          --tm-blue: #123c56;
+          --tm-cream: #f8f5ec;
+          --tm-red: #9e2638;
+          --tm-black: #17191b;
+          --tm-gold: #c7a15a;
+          background: var(--tm-cream);
+          color: var(--tm-black);
+          overflow: hidden;
         }
 
-        @keyframes floatSoft {
-          0%, 100% {
-            transform: translateY(0);
-          }
-          50% {
-            transform: translateY(-12px);
-          }
+        .tm-page * {
+          box-sizing: border-box;
         }
 
-        @keyframes pulseRing {
-          0%, 100% {
-            box-shadow: 0 0 0 0 rgba(158, 38, 56, 0.18);
-          }
-          50% {
-            box-shadow: 0 0 0 12px rgba(158, 38, 56, 0);
-          }
+        .tm-hero {
+          position: relative;
+          min-height: 480px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 100px 24px 80px;
+          background: var(--tm-blue);
+          color: var(--tm-cream);
+          text-align: center;
+          overflow: hidden;
         }
 
-        .rise-in {
-          animation: riseIn 0.8s ease both;
+        .tm-hero::before,
+        .tm-hero::after {
+          content: "";
+          position: absolute;
+          width: 420px;
+          height: 420px;
+          border: 1px solid rgba(248, 245, 236, 0.13);
+          border-radius: 50%;
+          pointer-events: none;
         }
 
-        .schedule-card {
-          animation: riseIn 0.75s ease both;
+        .tm-hero::before {
+          top: -260px;
+          left: -100px;
+        }
+
+        .tm-hero::after {
+          bottom: -300px;
+          right: -100px;
+        }
+
+        .tm-hero-content {
+          position: relative;
+          z-index: 1;
+          max-width: 900px;
+        }
+
+        .tm-hero-label {
+          display: inline-flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 28px;
+          color: var(--tm-gold);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.22em;
+          text-transform: uppercase;
+        }
+
+        .tm-hero-label::before,
+        .tm-hero-label::after {
+          content: "";
+          width: 30px;
+          height: 1px;
+          background: var(--tm-gold);
+        }
+
+        .tm-hero h1 {
+          margin: 0;
+          font-size: clamp(42px, 7vw, 88px);
+          line-height: 1.04;
+          font-weight: 800;
+          letter-spacing: -0.055em;
+        }
+
+        .tm-hero h1 span {
+          display: block;
+          color: var(--tm-gold);
+        }
+
+        .tm-hero p {
+          max-width: 580px;
+          margin: 28px auto 0;
+          color: rgba(248, 245, 236, 0.76);
+          font-size: 16px;
+          line-height: 1.9;
+        }
+
+        .tm-intro {
+          padding: 110px 24px;
+        }
+
+        .tm-container {
+          width: min(1120px, 100%);
+          margin: 0 auto;
+        }
+
+        .tm-intro-grid {
+          display: grid;
+          grid-template-columns: 0.8fr 1.2fr;
+          gap: 80px;
+          align-items: start;
+        }
+
+        .tm-side-label {
+          color: var(--tm-red);
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+        }
+
+        .tm-intro h2 {
+          max-width: 420px;
+          margin: 18px 0 0;
+          color: var(--tm-blue);
+          font-size: clamp(32px, 4vw, 52px);
+          line-height: 1.12;
+          letter-spacing: -0.045em;
+        }
+
+        .tm-intro-copy p {
+          margin: 0 0 20px;
+          color: rgba(23, 25, 27, 0.76);
+          font-size: 16px;
+          line-height: 1.95;
+        }
+
+        .tm-intro-copy p:last-child {
+          margin-bottom: 0;
+        }
+
+        .tm-gallery-section {
+          background: var(--tm-blue);
+          padding: 90px 0 0;
+          color: var(--tm-cream);
+        }
+
+        .tm-gallery-heading {
+          padding: 0 24px;
+          text-align: center;
+          margin-bottom: 35px;
+        }
+
+        .tm-gallery-heading span {
+          color: var(--tm-gold);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+        }
+
+        .tm-gallery-heading h2 {
+          margin: 15px 0 0;
+          font-size: clamp(34px, 5vw, 58px);
+          letter-spacing: -0.045em;
+        }
+
+        .tm-gallery-heading p {
+          max-width: 600px;
+          margin: 16px auto 0;
+          color: rgba(248, 245, 236, 0.72);
+          font-size: 15px;
+          line-height: 1.8;
+        }
+
+        .tm-gallery-wrap {
+          width: 100%;
+        }
+
+        .tm-schedule {
+          padding: 110px 24px;
+        }
+
+        .tm-heading {
+          max-width: 680px;
+          margin-bottom: 52px;
+        }
+
+        .tm-heading.tm-centered {
+          margin-left: auto;
+          margin-right: auto;
+          text-align: center;
+        }
+
+        .tm-eyebrow {
+          display: inline-block;
+          color: var(--tm-red);
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+        }
+
+        .tm-heading h2 {
+          margin: 16px 0;
+          color: var(--tm-blue);
+          font-size: clamp(34px, 5vw, 58px);
+          line-height: 1.1;
+          letter-spacing: -0.05em;
+        }
+
+        .tm-heading p {
+          margin: 0;
+          color: rgba(23, 25, 27, 0.68);
+          font-size: 15px;
+          line-height: 1.8;
+        }
+
+        .tm-schedule-list {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 14px;
+        }
+
+        .tm-day {
+          padding: 28px;
+          border: 1px solid rgba(18, 60, 86, 0.12);
+          background: rgba(255, 255, 255, 0.46);
           transition:
             transform 0.35s ease,
-            box-shadow 0.35s ease,
-            border-color 0.35s ease;
+            border-color 0.35s ease,
+            background 0.35s ease;
         }
 
-        .schedule-card:hover {
-          transform: translateY(-7px);
-          box-shadow: 0 22px 45px rgba(18, 60, 86, 0.12);
-          border-color: rgba(158, 38, 56, 0.45);
+        .tm-day:hover {
+          transform: translateY(-4px);
+          border-color: var(--tm-gold);
+          background: #fffdf7;
         }
 
-        .time-row {
-          transition: background 0.25s ease, padding 0.25s ease;
+        .tm-day h3 {
+          margin: 0 0 22px;
+          color: var(--tm-blue);
+          font-size: 22px;
+          letter-spacing: -0.03em;
         }
 
-        .time-row:hover {
-          background: rgba(199, 161, 90, 0.12);
-          padding-left: 12px;
-          padding-right: 12px;
+        .tm-class {
+          display: grid;
+          grid-template-columns: 125px 1fr;
+          gap: 14px;
+          padding: 15px 0;
+          border-top: 1px solid rgba(18, 60, 86, 0.12);
         }
 
-        .floating-decoration {
-          animation: floatSoft 6s ease-in-out infinite;
+        .tm-class-time {
+          color: var(--tm-red);
+          font-size: 13px;
+          font-weight: 800;
+          white-space: nowrap;
         }
 
-        .start-pulse {
-          animation: pulseRing 2.8s ease-in-out infinite;
+        .tm-class-name {
+          color: var(--tm-black);
+          font-size: 14px;
+          font-weight: 700;
         }
 
-        .teacher-card {
-          transition: transform 0.3s ease, background 0.3s ease;
+        .tm-class-level {
+          display: block;
+          margin-top: 5px;
+          color: rgba(23, 25, 27, 0.58);
+          font-size: 12px;
+          font-weight: 500;
         }
 
-        .teacher-card:hover {
+        .tm-invitation {
+          position: relative;
+          padding: 105px 24px;
+          background: var(--tm-blue);
+          color: var(--tm-cream);
+          text-align: center;
+          overflow: hidden;
+        }
+
+        .tm-invitation::before {
+          content: "";
+          position: absolute;
+          width: 500px;
+          height: 500px;
+          top: -350px;
+          left: 50%;
+          transform: translateX(-50%);
+          border: 1px solid rgba(248, 245, 236, 0.14);
+          border-radius: 50%;
+        }
+
+        .tm-invitation-content {
+          position: relative;
+          z-index: 1;
+          max-width: 760px;
+          margin: 0 auto;
+        }
+
+        .tm-invitation .tm-eyebrow {
+          color: var(--tm-gold);
+        }
+
+        .tm-invitation h2 {
+          margin: 18px 0;
+          font-size: clamp(34px, 5vw, 58px);
+          line-height: 1.1;
+          letter-spacing: -0.05em;
+        }
+
+        .tm-invitation p {
+          max-width: 600px;
+          margin: 0 auto;
+          color: rgba(248, 245, 236, 0.75);
+          font-size: 15px;
+          line-height: 1.9;
+        }
+
+        .tm-teachers {
+          padding: 110px 24px;
+        }
+
+        .tm-teacher-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 16px;
+        }
+
+        .tm-teacher {
+          position: relative;
+          min-height: 210px;
+          padding: 30px;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+          background: var(--tm-blue);
+          color: var(--tm-cream);
+          overflow: hidden;
+          transition: transform 0.35s ease;
+        }
+
+        .tm-teacher:hover {
           transform: translateY(-6px);
-          background: #ffffff;
+        }
+
+        .tm-teacher::before {
+          content: "";
+          position: absolute;
+          width: 170px;
+          height: 170px;
+          top: -100px;
+          right: -50px;
+          border: 1px solid rgba(248, 245, 236, 0.22);
+          border-radius: 50%;
+          transition: transform 0.5s ease;
+        }
+
+        .tm-teacher:hover::before {
+          transform: scale(1.3);
+        }
+
+        .tm-teacher-role {
+          position: relative;
+          z-index: 1;
+          margin-bottom: 12px;
+          color: var(--tm-gold);
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+        }
+
+        .tm-teacher h3 {
+          position: relative;
+          z-index: 1;
+          margin: 0;
+          font-size: clamp(20px, 2.2vw, 26px);
+          letter-spacing: -0.035em;
+        }
+
+        .tm-contact {
+          padding: 90px 24px;
+          background: #eee9dc;
+          text-align: center;
+        }
+
+        .tm-contact h2 {
+          margin: 15px 0;
+          color: var(--tm-blue);
+          font-size: clamp(32px, 5vw, 54px);
+          letter-spacing: -0.05em;
+        }
+
+        .tm-contact p {
+          max-width: 580px;
+          margin: 0 auto 28px;
+          color: rgba(23, 25, 27, 0.7);
+          font-size: 15px;
+          line-height: 1.8;
+        }
+
+        .tm-contact-button {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 50px;
+          padding: 0 28px;
+          background: var(--tm-red);
+          color: white;
+          text-decoration: none;
+          font-size: 13px;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          transition:
+            background 0.25s ease,
+            transform 0.25s ease;
+        }
+
+        .tm-contact-button:hover {
+          background: var(--tm-blue);
+          transform: translateY(-3px);
+        }
+
+        .tm-reveal {
+          opacity: 0;
+          transform: translateY(28px);
+          transition:
+            opacity 0.8s ease,
+            transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+        }
+
+        .tm-reveal.tm-visible {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        @media (max-width: 760px) {
+          .tm-hero {
+            min-height: 420px;
+            padding: 100px 20px 70px;
+          }
+
+          .tm-intro {
+            padding: 75px 22px;
+          }
+
+          .tm-intro-grid {
+            grid-template-columns: 1fr;
+            gap: 30px;
+          }
+
+          .tm-gallery-section {
+            padding-top: 70px;
+          }
+
+          .tm-schedule {
+            padding: 75px 22px;
+          }
+
+          .tm-schedule-list {
+            grid-template-columns: 1fr;
+          }
+
+          .tm-teachers {
+            padding: 75px 22px;
+          }
+
+          .tm-teacher-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .tm-teacher {
+            min-height: 170px;
+          }
+
+          .tm-class {
+            grid-template-columns: 115px 1fr;
+            gap: 10px;
+          }
+
+          .tm-day {
+            padding: 23px;
+          }
+        }
+
+        @media (max-width: 380px) {
+          .tm-class {
+            grid-template-columns: 1fr;
+            gap: 6px;
+          }
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .rise-in,
-          .schedule-card,
-          .floating-decoration,
-          .start-pulse {
-            animation: none !important;
-          }
-
-          .schedule-card,
-          .time-row,
-          .teacher-card {
+          .tm-reveal,
+          .tm-day,
+          .tm-teacher,
+          .tm-contact-button {
             transition: none !important;
           }
         }
       `}</style>
 
       {/* HERO */}
-      <section className="relative flex min-h-[85vh] items-center overflow-hidden bg-[#F8F5EC] px-[6vw] py-28">
-        <div className="pointer-events-none absolute -right-20 top-10 h-96 w-96 rounded-full border border-[#C7A15A]/30" />
 
-        <div className="pointer-events-none absolute -right-10 top-20 h-72 w-72 rounded-full bg-[#9E2638]/5 blur-3xl" />
+      <section className="tm-hero">
+        <div className="tm-hero-content">
+          <div className="tm-hero-label">
+            Τα τμήματά μας
+          </div>
 
-        <div className="relative z-10 max-w-5xl rise-in">
-          <p className="mb-7 text-xs uppercase tracking-[0.25em] text-[#9E2638]">
-            Ένωση Κρητών Κορινθίας «Ο Ψηλορείτης»
-          </p>
-
-          <h1 className="max-w-4xl text-[clamp(3rem,8vw,7rem)] font-medium leading-[0.91] tracking-[-0.055em] text-[#123C56]">
-            Τα τμήματά
-            <br />
-            μας.
-            <span className="text-[#9E2638]"> Μαζί.</span>
+          <h1>
+            Η παράδοση μαθαίνεται.
+            <span>Χορεύεται.</span>
           </h1>
 
-          <p className="mt-8 max-w-lg text-base leading-8 text-[#555B60] md:text-lg">
-            Για μικρούς και μεγάλους, αρχάριους και προχωρημένους.
-            Γνωρίζουμε την παράδοση, μαθαίνουμε, χορεύουμε
-            και γινόμαστε μια μεγάλη παρέα.
+          <p>
+            Κάθε βήμα είναι μια ιστορία. Κάθε χορός ένας τρόπος
+            να κρατάμε ζωντανή την κρητική μας ταυτότητα.
           </p>
-
-          <a
-            href="#programma"
-            className="mt-9 inline-flex items-center gap-5 border-b border-[#9E2638] pb-3 text-sm text-[#123C56] transition-all hover:gap-8"
-          >
-            Δες το πρόγραμμα
-            <span className="text-[#9E2638]">↓</span>
-          </a>
         </div>
       </section>
 
-      {/* INTRO */}
-      <section className="relative px-[6vw] py-24 md:py-32">
-        <div className="grid gap-10 md:grid-cols-2 md:items-end">
-          <div className="rise-in">
-            <p className="mb-5 text-xs uppercase tracking-[0.25em] text-[#9E2638]">
-              Πρόγραμμα μαθημάτων 2026–2027
-            </p>
+      {/* INTRODUCTION */}
 
-            <h2 className="max-w-xl text-[clamp(2.7rem,5.5vw,5.2rem)] font-medium leading-[0.96] tracking-[-0.05em] text-[#123C56]">
-              Κάθε βήμα,
-              <br />
-              μια νέα εμπειρία.
-            </h2>
-          </div>
-
-          <p className="max-w-lg text-base leading-8 text-[#555B60] md:justify-self-end">
-            Τα τμήματά μας είναι σχεδιασμένα για διαφορετικές ηλικίες
-            και επίπεδα εμπειρίας. Είτε κάνεις τα πρώτα σου βήματα
-            είτε έχεις ήδη εμπειρία, υπάρχει μια θέση για σένα
-            στην παρέα μας.
-          </p>
-        </div>
-
-        <div className="mt-14 flex flex-wrap gap-3">
-          {[
-            "Παιδικό",
-            "Ενηλίκων",
-            "Γυναικείο",
-            "Αρχάριο",
-            "Μεσαίο",
-            "Προχωρημένο",
-          ].map((tag, index) => (
-            <span
-              key={tag}
-              className="rounded-full border border-[#123C56]/20 px-5 py-2.5 text-xs tracking-wide text-[#123C56] transition-all duration-300 hover:border-[#9E2638] hover:bg-[#9E2638] hover:text-white"
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              {tag}
+      <section className="tm-intro">
+        <div className="tm-container tm-intro-grid">
+          <Reveal>
+            <span className="tm-side-label">
+              Η φιλοσοφία μας
             </span>
-          ))}
+
+            <h2>
+              Παράδοση που περνά από γενιά σε γενιά.
+            </h2>
+          </Reveal>
+
+          <Reveal className="tm-intro-copy" delay={120}>
+            <p>
+              Στην Ένωση Κρητών Κορινθίας «Ο Ψηλορείτης»,
+              ο χορός είναι κάτι περισσότερο από μια δραστηριότητα.
+              Είναι ένας τρόπος να γνωρίσουμε τις ρίζες μας,
+              να συναντηθούμε και να μοιραστούμε την αγάπη μας
+              για την Κρήτη.
+            </p>
+
+            <p>
+              Τα τμήματά μας απευθύνονται σε παιδιά και ενήλικες,
+              σε αρχάριους αλλά και σε όσους έχουν ήδη εμπειρία.
+              Με σεβασμό στην παράδοση και διάθεση για μάθηση,
+              κάθε μέλος βρίσκει τη θέση του στην ομάδα.
+            </p>
+
+            <p>
+              Η συμμετοχή είναι ανοιχτή σε όλους, ανεξάρτητα
+              από την καταγωγή τους. Αυτό που μας ενώνει είναι
+              η αγάπη για τον χορό, τη μουσική και τον πολιτισμό.
+            </p>
+          </Reveal>
         </div>
       </section>
 
-      {/* SCHEDULE */}
-      <section
-        id="programma"
-        className="relative bg-[#E8EDF0] px-[6vw] py-24 md:py-32"
-      >
-        <div className="pointer-events-none absolute -right-20 top-20 h-72 w-72 rounded-full border border-[#123C56]/10" />
+      {/* DEPARTMENTS GALLERY */}
 
-        <div className="relative z-10 mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <p className="mb-5 text-xs uppercase tracking-[0.25em] text-[#9E2638]">
-              Βρες το τμήμα σου
-            </p>
+      <section className="tm-gallery-section">
+        <div className="tm-gallery-heading">
+          <span>Βρες το τμήμα σου</span>
 
-            <h2 className="text-[clamp(2.7rem,5vw,5rem)] font-medium leading-none tracking-[-0.05em] text-[#123C56]">
-              Εβδομαδιαίο πρόγραμμα
-            </h2>
-          </div>
+          <h2>Τα τμήματά μας</h2>
 
-          <p className="max-w-sm text-sm leading-7 text-[#555B60]">
-            Έξι ημέρες γεμάτες χορό, μουσική και παράδοση.
-            Διάλεξε την ημέρα και το επίπεδο που σου ταιριάζει.
+          <p>
+            Ανακάλυψε τις δραστηριότητές μας και βρες το
+            τμήμα που σου ταιριάζει.
           </p>
         </div>
 
-        <div className="relative z-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {schedule.map((day, index) => (
-            <article
-              key={day.day}
-              className="schedule-card rounded-2xl border border-[#123C56]/10 bg-[#F8F5EC] p-6 md:p-7"
-              style={{ animationDelay: `${index * 120}ms` }}
-            >
-              <div className="mb-7 flex items-center justify-between">
-                <div>
-                  <p className="mb-1 text-[10px] uppercase tracking-[0.2em] text-[#9E2638]">
-                    Πρόγραμμα μαθημάτων
-                  </p>
+        <div className="tm-gallery-wrap">
+          <ClothWorksGallery
+            works={departments}
+            links={[]}
+            cta={null}
+            autoPlay
+          />
+        </div>
+      </section>
 
-                  <h3 className="text-2xl font-semibold tracking-tight text-[#123C56]">
-                    {day.day}
-                  </h3>
-                </div>
+      {/* WEEKLY SCHEDULE */}
 
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#123C56] text-xs font-semibold tracking-wider text-[#F8F5EC]">
-                  {day.short}
-                </span>
-              </div>
+      <section className="tm-schedule">
+        <div className="tm-container">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Εβδομαδιαίο πρόγραμμα"
+              title="Οι ώρες των μαθημάτων"
+              description="Δες το εβδομαδιαίο πρόγραμμα των χορευτικών μας τμημάτων."
+            />
+          </Reveal>
 
-              <div className="space-y-2">
-                {day.classes.map((lesson) => (
-                  <div
-                    key={`${day.day}-${lesson.time}`}
-                    className="time-row rounded-xl border border-[#123C56]/10 px-3 py-4"
-                  >
-                    <p className="mb-2 text-sm font-bold tabular-nums text-[#9E2638]">
-                      {lesson.time}
-                    </p>
+          <div className="tm-schedule-list">
+            {schedule.map((day, i) => (
+              <Reveal key={day.day} delay={i * 70}>
+                <article className="tm-day">
+                  <h3>{day.day}</h3>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-sm font-medium text-[#17191B]">
-                        {lesson.group}
+                  {day.classes.map((item, index) => (
+                    <div
+                      className="tm-class"
+                      key={`${day.day}-${index}`}
+                    >
+                      <span className="tm-class-time">
+                        {item.time}
                       </span>
 
-                      <span className="rounded-full bg-[#123C56]/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#123C56]">
-                        {lesson.level}
-                      </span>
+                      <div>
+                        <span className="tm-class-name">
+                          {item.name}
+                        </span>
+
+                        <span className="tm-class-level">
+                          {item.level}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-6 flex items-center gap-2 text-xs text-[#777F84]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#C7A15A]" />
-                {day.classes.length}{" "}
-                {day.classes.length === 1 ? "μάθημα" : "μαθήματα"}
-              </div>
-            </article>
-          ))}
+                  ))}
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* START DATE */}
-      <section className="relative overflow-hidden bg-[#123C56] px-[6vw] py-24 text-[#F8F5EC] md:py-32">
-        <div className="floating-decoration pointer-events-none absolute -right-10 -top-20 h-80 w-80 rounded-full border border-white/10" />
+      {/* INVITATION */}
 
-        <div className="pointer-events-none absolute -bottom-36 -left-20 h-80 w-80 rounded-full bg-[#9E2638]/20 blur-3xl" />
+      <section className="tm-invitation">
+        <Reveal className="tm-invitation-content">
+          <span className="tm-eyebrow">
+            Μια θέση για όλους
+          </span>
 
-        <div className="relative z-10 grid gap-12 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <p className="mb-5 text-xs uppercase tracking-[0.25em] text-[#C7A15A]">
-              Σεζόν 2026–2027
-            </p>
+          <h2>
+            Δεν χρειάζεται να είσαι Κρητικός για να αγαπήσεις
+            την Κρήτη.
+          </h2>
 
-            <h2 className="max-w-2xl text-[clamp(2.5rem,5vw,5rem)] font-medium leading-[0.98] tracking-[-0.045em]">
-              Η παράδοση συνεχίζεται.
-              <br />
-              Έλα μαζί μας!
-            </h2>
-
-            <p className="mt-7 max-w-lg text-base leading-8 text-white/70">
-              Δεν χρειάζεται να είσαι από την Κρήτη.
-              Αρκεί να αγαπάς τον χορό, τη μουσική και την
-              παράδοση. Όλοι είναι ευπρόσδεκτοι!
-            </p>
-          </div>
-
-          <div className="start-pulse flex min-w-[190px] flex-col items-center rounded-3xl border border-[#C7A15A]/40 bg-white/5 px-9 py-8 text-center backdrop-blur-sm">
-            <span className="text-xs uppercase tracking-[0.2em] text-[#C7A15A]">
-              Έναρξη μαθημάτων
-            </span>
-
-            <span className="mt-3 text-5xl font-bold tracking-tight text-white">
-              07/09
-            </span>
-
-            <span className="mt-2 text-xs text-white/60">
-              Πρόγραμμα 2026–2027
-            </span>
-          </div>
-        </div>
+          <p>
+            Τα μαθήματά μας είναι ανοιχτά σε όλους όσοι θέλουν
+            να γνωρίσουν την κρητική παράδοση. Είτε κάνεις
+            τα πρώτα σου βήματα είτε χορεύεις ήδη, θα βρεις
+            μια παρέα που μοιράζεται την ίδια αγάπη.
+          </p>
+        </Reveal>
       </section>
 
       {/* TEACHERS */}
-      <section className="px-[6vw] py-24 md:py-32">
-        <div className="mb-14 text-center">
-          <p className="mb-5 text-xs uppercase tracking-[0.25em] text-[#9E2638]">
-            Οι άνθρωποι πίσω από τα μαθήματα
-          </p>
 
-          <h2 className="text-[clamp(2.5rem,5vw,4.5rem)] font-medium leading-none tracking-[-0.05em] text-[#123C56]">
-            Οι δάσκαλοί μας
-          </h2>
-        </div>
+      <section className="tm-teachers">
+        <div className="tm-container">
+          <Reveal>
+            <SectionHeading
+              eyebrow="Οι άνθρωποί μας"
+              title="Οι δάσκαλοί μας"
+              description="Με γνώση, εμπειρία και αγάπη για την παράδοση, οι δάσκαλοί μας μεταδίδουν τα βήματα και το πνεύμα του κρητικού χορού."
+              centered
+            />
+          </Reveal>
 
-        <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-3">
-          {teachers.map((teacher) => (
-            <article
-              key={teacher.name}
-              className="teacher-card rounded-2xl border border-[#123C56]/10 bg-white/60 p-8 text-center"
-            >
-              <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#123C56] text-xl font-semibold text-[#C7A15A]">
-                {teacher.name.charAt(0)}
-              </div>
+          <div className="tm-teacher-grid">
+            {teachers.map((teacher, i) => (
+              <Reveal key={teacher.name} delay={i * 100}>
+                <article className="tm-teacher">
+                  <span className="tm-teacher-role">
+                    {teacher.role}
+                  </span>
 
-              <h3 className="text-lg font-semibold text-[#123C56]">
-                {teacher.name}
-              </h3>
-
-              <p className="mt-2 text-xs uppercase tracking-[0.18em] text-[#9E2638]">
-                {teacher.role}
-              </p>
-
-              <div className="mx-auto mt-6 h-px w-12 bg-[#C7A15A]" />
-            </article>
-          ))}
+                  <h3>{teacher.name}</h3>
+                </article>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* CONTACT CTA */}
-      <section className="px-[6vw] pb-24 md:pb-32">
-        <div className="relative overflow-hidden rounded-3xl bg-[#9E2638] px-8 py-16 text-center text-white md:px-16 md:py-20">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/15" />
+      {/* CONTACT */}
 
-          <p className="mb-5 text-xs uppercase tracking-[0.25em] text-white/70">
-            Γίνε μέλος της παρέας μας
-          </p>
+      <section className="tm-contact">
+        <Reveal>
+          <span className="tm-eyebrow">
+            Έλα στην παρέα μας
+          </span>
 
-          <h2 className="mx-auto max-w-3xl text-[clamp(2.3rem,5vw,4.5rem)] font-medium leading-[1] tracking-[-0.045em]">
-            Το επόμενο βήμα ξεκινά από εσένα.
-          </h2>
+          <h2>Το επόμενο βήμα ξεκινά εδώ.</h2>
 
-          <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-white/80">
-            Επικοινώνησε μαζί μας για πληροφορίες σχετικά με
-            τα τμήματα και τη συμμετοχή σου στις δραστηριότητές μας.
+          <p>
+            Επικοινώνησε μαζί μας για πληροφορίες σχετικά
+            με τα τμήματα, το πρόγραμμα και τη συμμετοχή σου
+            στις δραστηριότητες του συλλόγου.
           </p>
 
           <a
             href="/epikoinonia"
-            className="mt-9 inline-flex items-center gap-4 rounded-full bg-[#F8F5EC] px-7 py-4 text-sm font-semibold text-[#123C56] transition-all hover:-translate-y-1 hover:bg-[#C7A15A]"
+            className="tm-contact-button"
           >
-            Επικοινώνησε μαζί μας
-            <span aria-hidden="true">→</span>
+            ΕΠΙΚΟΙΝΩΝΗΣΕ ΜΑΖΙ ΜΑΣ
           </a>
-        </div>
+        </Reveal>
       </section>
     </main>
-  );
+  )
 }
