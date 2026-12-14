@@ -12,9 +12,7 @@ const settings = {
   lean: 8,
 };
 
-// Βάλε εδώ τα πραγματικά ονόματα των 16 φωτογραφιών σου.
-// Φάκελος: public/images/events/
-
+// Φωτογραφίες από τον φάκελο public/images/events/
 const photos = [
   "event-01.png",
   "event-02.png",
@@ -51,25 +49,25 @@ export default function EventsGallery(props) {
     <section
       id="drasis"
       lang="el"
-      className="w-full overflow-hidden bg-white py-12 md:py-16"
+      className="w-full overflow-hidden bg-[#F8F5EC] py-12 md:py-16"
     >
       <div className="mx-auto mb-8 max-w-6xl px-5 text-center">
-        <p className="mb-2 text-sm font-medium uppercase tracking-[0.2em] text-[#7b203b]">
+        <p className="mb-2 text-sm font-medium uppercase tracking-[0.2em] text-[#9E2638]">
           Οι στιγμές μας
         </p>
 
-        <h2 className="text-3xl font-semibold tracking-tight text-[#25162f] md:text-5xl">
+        <h2 className="text-3xl font-semibold tracking-tight text-[#123C56] md:text-5xl">
           Από τις εκδηλώσεις μας
         </h2>
 
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-gray-600 md:text-base">
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#17191B]/70 md:text-base">
           Χορός, μουσική, παράδοση και όμορφες στιγμές
           από τη δράση της Ένωσής μας.
         </p>
       </div>
 
       <CounterStrips
-        className="h-[68svh] min-h-[420px] w-full bg-white"
+        className="h-[68svh] min-h-[420px] w-full bg-[#F8F5EC]"
         top={top}
         bottom={bottom}
         angle={Number(v.angle)}

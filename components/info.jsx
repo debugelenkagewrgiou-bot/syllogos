@@ -5,8 +5,8 @@ import { CardDeal } from "@/components/ui/card-deal";
 
 /* Παλέτα της Ένωσης Κρητών Κορινθίας «Ο Ψηλορείτης». */
 const settings = {
-  tint: "#7b203b",
-  tintInk: "#ffffff",
+  tint: "#123C56",
+  tintInk: "#F8F5EC",
   curl: 100,
 };
 
@@ -73,13 +73,13 @@ const ITEMS = [
 const CARDS = ITEMS.map((c) => ({
   label: `${c.title}: ${c.line}`,
   content: (
-    <div className="h-full w-full bg-[var(--deal-bg,#25162f)] text-[var(--deal-ink,#ffffff)] [container-type:size]">
+    <div className="h-full w-full bg-[var(--deal-bg,#123C56)] text-[var(--deal-ink,#F8F5EC)] [container-type:size]">
       <div className="flex h-full flex-col justify-between p-[6cqw]">
         <span className="text-[8cqw] leading-none font-medium tracking-[-0.03em]">
           {c.title}
         </span>
 
-        <span className="max-w-[75%] text-[3.8cqw] leading-[1.3] text-[var(--deal-mute,rgba(255,255,255,0.68))]">
+        <span className="max-w-[75%] text-[3.8cqw] leading-[1.3] text-[var(--deal-mute,rgba(248,245,236,0.72))]">
           {c.line}
         </span>
       </div>
@@ -94,7 +94,7 @@ function DemoContent(props = {}) {
     <main
       id="tmimata"
       lang="el"
-      className="psil-sans bg-white text-[#7b203b]"
+      className="psil-sans bg-[#F8F5EC] text-[#123C56]"
     >
       <CardDeal
         cards={CARDS}
@@ -102,8 +102,8 @@ function DemoContent(props = {}) {
         tintInk={v.tintInk}
         curl={Number(v.curl)}
       >
-        {/* Λευκό φόντο με διακριτικό μπορντό και μωβ φως. */}
-        <div className="absolute inset-0 bg-white" />
+        {/* Υπόλευκο φόντο με διακριτικό μπλε και κόκκινο φως. */}
+        <div className="absolute inset-0 bg-[#F8F5EC]" />
 
         <div
           className="absolute inset-x-[-20%] bottom-0 h-[110svh]"
@@ -112,11 +112,11 @@ function DemoContent(props = {}) {
             translate: "0 calc((1 - var(--form)) * 18svh)",
           }}
         >
-          <div className="absolute inset-0 bg-[radial-gradient(55%_62%_at_50%_100%,#f3e8ec_0%,#d9b8c3_20%,#a86b80_38%,#7b203b_55%,#51405f_72%,#25162f_88%,transparent_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(55%_62%_at_50%_100%,#F8F5EC_0%,#D9E3E8_20%,#8FAFBD_38%,#123C56_55%,#9E2638_72%,#123C56_88%,transparent_100%)]" />
         </div>
 
         <div
-          className="absolute inset-x-0 bottom-0 h-[24svh] bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0.18)_25%,rgba(255,255,255,0.55)_55%,rgba(255,255,255,0.9)_82%,#fff_100%)]"
+          className="absolute inset-x-0 bottom-0 h-[24svh] bg-[linear-gradient(180deg,rgba(248,245,236,0)_0%,rgba(248,245,236,0.18)_25%,rgba(248,245,236,0.55)_55%,rgba(248,245,236,0.9)_82%,#F8F5EC_100%)]"
           style={{
             opacity: "clamp(0, (var(--form) - 0.6) * 2.5, 1)",
           }}
@@ -126,7 +126,7 @@ function DemoContent(props = {}) {
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-5 pb-[6svh] text-center">
           <Rise>
             <h2
-              className="text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.035em] text-balance text-[#7b203b]"
+              className="text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.035em] text-balance text-[#123C56]"
               style={{
                 opacity: "clamp(0, 1 - (var(--p) - 0.01) * 11, 1)",
                 translate:
@@ -136,11 +136,11 @@ function DemoContent(props = {}) {
               }}
             >
               <span className="block">
-                Η παράδοσή μας, οι δραστηριότητές μας.
+                Η Κρήτη ζει μέσα από τις δράσεις μας.
               </span>
 
-              <span className="block text-[#25162f]/60">
-                Γνώρισε τον κόσμο του Ψηλορείτη.
+              <span className="block text-[#9E2638]/75">
+                Χορός, μουσική και παράδοση στην Κόρινθο.
               </span>
             </h2>
           </Rise>
@@ -149,12 +149,12 @@ function DemoContent(props = {}) {
 
       <section
         id="epikoinonia"
-        className="flex min-h-[50svh] items-center justify-center bg-white px-5 text-center text-[#7b203b]"
+        className="flex min-h-[50svh] items-center justify-center bg-[#F8F5EC] px-5 text-center text-[#123C56]"
       >
         <p className="text-[clamp(2rem,4vw,2.75rem)] leading-[1.09] font-medium tracking-[-0.025em]">
           Κρατάμε την παράδοση ζωντανή.
           {" "}
-          <span className="text-[#25162f]/60">
+          <span className="text-[#9E2638]/75">
             Με χορό, μουσική και πολιτισμό.
           </span>
         </p>
@@ -167,8 +167,8 @@ function DemoContent(props = {}) {
 export default function Demo(props = {}) {
   return (
     <div
-      className="min-h-svh w-full bg-white"
-      style={{ background: "#ffffff" }}
+      className="min-h-svh w-full bg-[#F8F5EC]"
+      style={{ background: "#F8F5EC" }}
     >
       <DemoContent {...props} />
     </div>

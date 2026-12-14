@@ -1,4 +1,3 @@
-
 'use client'
 
 import { useEffect, useRef } from 'react'
@@ -20,7 +19,7 @@ const DEFAULT_CARDS = [
     name: 'Χορευτική Παράδοση',
     role: 'Χοροί Πόντου · Γυναικείος ατομικός χορός',
     place: 'Παράδοση χωρίς σύνορα',
-    photo: '/images/xoros-pontou.webp',
+    photo: '/images/8.png',
   },
   {
     name: 'Μουσική',
@@ -192,7 +191,7 @@ const CSS = `
   top: 0;
   height: 100%;
   width: var(--wch-cw);
-  background: #25162f;
+  background: #123C56;
   color: #ffffff;
   overflow: hidden;
   backface-visibility: hidden;
@@ -204,7 +203,7 @@ const CSS = `
   overflow: hidden;
 }
 
-.wch-shadows .wch-face { background: #25162f; }
+.wch-shadows .wch-face { background: #123C56; }
 .wch-shadows .wch-face > * { display: none; }
 
 .wch-name {
@@ -294,7 +293,7 @@ const CSS = `
   gap: 14px;
   height: 46px;
   padding: 0 10px 0 18px;
-  background: #7b203b;
+  background: #9E2638;
   color: #ffffff;
   font-size: 13px;
   font-weight: 500;
@@ -376,7 +375,6 @@ const CSS = `
 }
 
 @container (max-width:640px) {
-  .wch-top nav { display: none; }
   .wch-note { display: none; }
 }
 
@@ -518,8 +516,8 @@ function Line({ text, d }) {
 }
 
 export default function WordmarkCardHero({
-  word = 'ΨΗΛΟΡΕΙΤΗΣ',
-  lines = ['ΨΗΛΟ', 'ΡΕΙΤΗΣ'],
+  word = 'ΚΡΗΤΗ ΣΤΗΝ ΚΑΡΔΙΑ',
+  lines = ['ΚΡΗΤΗ ΣΤΗΝ', 'ΚΑΡΔΙΑ'],
   cards = DEFAULT_CARDS,
 
   note = 'Από το 1949, η Ένωση Κρητών Κορινθίας «Ο Ψηλορείτης» διατηρεί ζωντανή την κρητική παράδοση, τον χορό, τη μουσική και τον πολιτισμό.',
@@ -527,8 +525,8 @@ export default function WordmarkCardHero({
   ctaLabel = 'Γίνε μέλος',
   ctaHref = '/epikoinonia',
 
-  field = '#ffffff',
-  type = '#7b203b',
+  field = '#F8F5EC',
+  type = '#123C56',
 
   height = '100svh',
   className = '',
@@ -644,13 +642,7 @@ export default function WordmarkCardHero({
 
       <div className="wch-top wch-in" style={{ '--d': '0.1s' }}>
         <span>Ένωση Κρητών Κορινθίας «Ο Ψηλορείτης»</span>
-
-        <nav aria-label="Κύρια πλοήγηση">
-          <a href="/syllogos">Ο Σύλλογος</a>
-          <a href="/tmimata">Τμήματα</a>
-          <a href="/ekdiloseis">Εκδηλώσεις</a>
-          <a href="/epikoinonia">Επικοινωνία</a>
-        </nav>
+        <span>ΑΠΟ ΤΟ 1949</span>
       </div>
 
       <h1 className="wch-mark" style={{ margin: 0 }}>
