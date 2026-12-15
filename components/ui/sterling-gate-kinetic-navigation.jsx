@@ -1,53 +1,58 @@
-
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 
+/* Το ease δημιουργείται ΜΙΑ φορά, στο επίπεδο του module (όχι σε κάθε mount)
+   και δεν αγγίζει τα global defaults του gsap, ώστε να μην επηρεάζει άλλα animations της σελίδας. */
+let EASE = "power2.out";
 if (typeof window !== "undefined") {
   gsap.registerPlugin(CustomEase);
+  try {
+    EASE = CustomEase.create("sgnMain", "0.65, 0.01, 0.05, 0.99");
+  } catch {
+    EASE = "power2.out";
+  }
 }
 
+/* Το λογότυπο: βάλε το αρχείο στο /public/images/logo.png (ή αλλάξε το src) και βάλε τις ΠΡΑΓΜΑΤΙΚΕΣ
+   διαστάσεις του σε pixel στα width/height. Έτσι ο browser κρατά την ακριβή θέση του πριν φορτώσει
+   και δεν εμφανίζεται ποτέ τεράστιο. Το ύψος που φαίνεται ορίζεται από το LOGO_HEIGHT. */
+const LOGO = { src: "/images/logo/logo.jpeg", width: 240, height: 240 };
+const LOGO_HEIGHT = 28;
+
 const LINKS = [
-    { label: "Αρχική", href: "/arxikh" },
+  { label: "Αρχική", href: "/" },
   { label: "Ο Σύλλογος", href: "/syllogos" },
   { label: "Gallery", href: "/gallery" },
   { label: "Τμήματα", href: "/tmimata" },
-  { label: "Επικοινωνία", href: "/epikoinonia" },
+  { label: "Επικοινωνία", href: "/contact" },
 ];
 
 export function Component() {
+  const router = useRouter();
   const containerRef = useRef(null);
+  const tlRef = useRef(null);
+  const openRef = useRef(false);
+  const prefetchedRef = useRef(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  /* Hover στα σχήματα του φόντου (ίδιο με πριν, με ρητά duration/ease ώστε να μη χρειάζονται global defaults). */
   useEffect(() => {
-    if (!containerRef.current) return;
-
-    try {
-      if (!gsap.parseEase("main")) {
-        CustomEase.create("main", "0.65, 0.01, 0.05, 0.99");
-      }
-      gsap.defaults({ ease: "main", duration: 0.7 });
-    } catch {
-      gsap.defaults({ ease: "power2.out", duration: 0.7 });
-    }
+    const root = containerRef.current;
+    if (!root) return;
 
     const ctx = gsap.context(() => {
-      const menuItems = containerRef.current.querySelectorAll(
-        ".menu-list-item[data-shape]"
-      );
-      const shapesContainer = containerRef.current.querySelector(
-        ".ambient-background-shapes"
-      );
+      const menuItems = root.querySelectorAll(".menu-list-item[data-shape]");
+      const shapesContainer = root.querySelector(".ambient-background-shapes");
 
       menuItems.forEach((item) => {
         const shapeIndex = item.getAttribute("data-shape");
-        const shape = shapesContainer?.querySelector(
-          `.bg-shape-${shapeIndex}`
-        );
-
+        const shape = shapesContainer?.querySelector(`.bg-shape-${shapeIndex}`);
         if (!shape) return;
 
         const shapeEls = shape.querySelectorAll(".shape-element");
@@ -56,7 +61,6 @@ export function Component() {
           shapesContainer
             ?.querySelectorAll(".bg-shape")
             .forEach((s) => s.classList.remove("active"));
-
           shape.classList.add("active");
 
           gsap.fromTo(
@@ -97,112 +101,119 @@ export function Component() {
 
     return () => {
       ctx.revert();
-
-      containerRef.current
-        ?.querySelectorAll(".menu-list-item[data-shape]")
+      root
+        .querySelectorAll(".menu-list-item[data-shape]")
         .forEach((item) => item._cleanup?.());
     };
   }, []);
 
-  useEffect(() => {
-    if (!containerRef.current) return;
+  /* Το animation του μενού τρέχει ΑΜΕΣΩΣ από το κλικ, χωρίς να περιμένει re-render του React και χωρίς
+     ctx.revert() σε κάθε αλλαγή (αυτό ξανάφερνε τα πάντα στην αρχική κατάσταση στη μέση του κλεισίματος
+     και το έκανε να "κολλάει"). Το προηγούμενο timeline σκοτώνεται καθαρά, οπότε τα γρήγορα κλικ δεν μπλέκουν. */
+  const playMenu = useCallback((open, instant = false) => {
+    const root = containerRef.current;
+    if (!root) return;
 
-    const ctx = gsap.context(() => {
-      const navWrap = containerRef.current.querySelector(
-        ".nav-overlay-wrapper"
-      );
-      const menu = containerRef.current.querySelector(".menu-content");
-      const overlay = containerRef.current.querySelector(".overlay");
-      const bgPanels =
-        containerRef.current.querySelectorAll(".backdrop-layer");
-      const menuLinks =
-        containerRef.current.querySelectorAll(".nav-link");
-      const fadeTargets =
-        containerRef.current.querySelectorAll("[data-menu-fade]");
+    const navWrap = root.querySelector(".nav-overlay-wrapper");
+    const menu = root.querySelector(".menu-content");
+    const overlay = root.querySelector(".overlay");
+    const bgPanels = root.querySelectorAll(".backdrop-layer");
+    const menuLinks = root.querySelectorAll(".nav-link");
+    const fadeTargets = root.querySelectorAll("[data-menu-fade]");
+    const menuButton = root.querySelector(".nav-close-btn");
+    const menuButtonTexts = menuButton?.querySelectorAll("p");
+    const menuButtonIcon = menuButton?.querySelector(".menu-button-icon");
 
-      const menuButton = containerRef.current.querySelector(
-        ".nav-close-btn"
-      );
-      const menuButtonTexts = menuButton?.querySelectorAll("p");
-      const menuButtonIcon = menuButton?.querySelector(
-        ".menu-button-icon"
-      );
+    tlRef.current?.kill();
 
-      const tl = gsap.timeline();
+    // Κλείσιμο χωρίς animation (όταν πατιέται σύνδεσμος και αλλάζει η σελίδα): δεν παλεύει με το φόρτωμα της νέας σελίδας.
+    if (!open && instant) {
+      navWrap?.setAttribute("data-nav", "closed");
+      gsap.set(overlay, { autoAlpha: 0 });
+      gsap.set(menu, { xPercent: 120 });
+      gsap.set(menuButtonTexts, { yPercent: 0 });
+      gsap.set(menuButtonIcon, { rotate: 0 });
+      gsap.set(navWrap, { display: "none" });
+      return;
+    }
 
-      if (isMenuOpen) {
-        navWrap?.setAttribute("data-nav", "open");
+    const tl = gsap.timeline({ defaults: { ease: EASE, duration: 0.7 } });
+    tlRef.current = tl;
 
-        tl.set(navWrap, { display: "block" })
-          .set(menu, { xPercent: 0 }, "<")
-          .fromTo(
-            menuButtonTexts,
-            { yPercent: 0 },
-            { yPercent: -100, stagger: 0.2 }
-          )
-          .fromTo(
-            menuButtonIcon,
-            { rotate: 0 },
-            { rotate: 315 },
-            "<"
-          )
-          .fromTo(
-            overlay,
-            { autoAlpha: 0 },
-            { autoAlpha: 1 },
-            "<"
-          )
-          .fromTo(
-            bgPanels,
-            { xPercent: 101 },
-            { xPercent: 0, stagger: 0.12, duration: 0.575 },
-            "<"
-          )
-          .fromTo(
-            menuLinks,
-            { yPercent: 140, rotate: 10 },
-            { yPercent: 0, rotate: 0, stagger: 0.05 },
-            "<+=0.35"
-          );
+    if (open) {
+      navWrap?.setAttribute("data-nav", "open");
 
-        if (fadeTargets.length) {
-          tl.fromTo(
-            fadeTargets,
-            { autoAlpha: 0, yPercent: 50 },
-            {
-              autoAlpha: 1,
-              yPercent: 0,
-              stagger: 0.04,
-              clearProps: "all",
-            },
-            "<+=0.2"
-          );
-        }
-      } else {
-        navWrap?.setAttribute("data-nav", "closed");
+      tl.set(navWrap, { display: "block" })
+        .set(menu, { xPercent: 0 }, "<")
+        .fromTo(menuButtonTexts, { yPercent: 0 }, { yPercent: -100, stagger: 0.2 })
+        .fromTo(menuButtonIcon, { rotate: 0 }, { rotate: 315 }, "<")
+        .fromTo(overlay, { autoAlpha: 0 }, { autoAlpha: 1 }, "<")
+        .fromTo(
+          bgPanels,
+          { xPercent: 101 },
+          { xPercent: 0, stagger: 0.12, duration: 0.575 },
+          "<"
+        )
+        .fromTo(
+          menuLinks,
+          { yPercent: 140, rotate: 10 },
+          { yPercent: 0, rotate: 0, stagger: 0.05 },
+          "<+=0.35"
+        );
 
-        tl.to(overlay, { autoAlpha: 0 })
-          .to(menu, { xPercent: 120 }, "<")
-          .to(menuButtonTexts, { yPercent: 0 }, "<")
-          .to(menuButtonIcon, { rotate: 0 }, "<")
-          .set(navWrap, { display: "none" });
+      if (fadeTargets.length) {
+        tl.fromTo(
+          fadeTargets,
+          { autoAlpha: 0, yPercent: 50 },
+          { autoAlpha: 1, yPercent: 0, stagger: 0.04, clearProps: "all" },
+          "<+=0.2"
+        );
       }
-    }, containerRef);
 
-    return () => ctx.revert();
-  }, [isMenuOpen]);
+      // Προφόρτωση των σελίδων μια φορά, όταν ο browser είναι αδρανής: το κλικ σε σύνδεσμο γίνεται άμεσο.
+      if (!prefetchedRef.current) {
+        prefetchedRef.current = true;
+        const warm = () => LINKS.forEach((l) => router.prefetch(l.href));
+        if (typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(warm, { timeout: 1500 });
+        } else {
+          setTimeout(warm, 300);
+        }
+      }
+    } else {
+      navWrap?.setAttribute("data-nav", "closed");
+
+      tl.to(overlay, { autoAlpha: 0 })
+        .to(menu, { xPercent: 120 }, "<")
+        .to(menuButtonTexts, { yPercent: 0 }, "<")
+        .to(menuButtonIcon, { rotate: 0 }, "<")
+        .set(navWrap, { display: "none" });
+    }
+  }, [router]);
+
+  const setMenu = useCallback(
+    (open, instant = false) => {
+      if (openRef.current === open && !instant) return;
+      openRef.current = open;
+      setIsMenuOpen(open);
+      playMenu(open, instant);
+    },
+    [playMenu]
+  );
+
+  const toggleMenu = () => setMenu(!openRef.current);
+  const closeMenu = () => setMenu(false);
+  const closeForNavigation = () => setMenu(false, true);
 
   useEffect(() => {
     const handleEsc = (e) => {
-      if (e.key === "Escape") setIsMenuOpen(false);
+      if (e.key === "Escape" && openRef.current) setMenu(false);
     };
-
     window.addEventListener("keydown", handleEsc);
     return () => window.removeEventListener("keydown", handleEsc);
-  }, []);
+  }, [setMenu]);
 
-  const toggleMenu = () => setIsMenuOpen((prev) => !prev);
-  const closeMenu = () => setIsMenuOpen(false);
+  useEffect(() => () => tlRef.current?.kill(), []);
 
   return (
     <div ref={containerRef} className="sgn" lang="el">
@@ -210,17 +221,21 @@ export function Component() {
         <header className="header">
           <div className="nav-container is--full">
             <nav className="nav-row">
-              <Link
-                href="/"
-                aria-label="Αρχική"
-                className="nav-logo-row"
-              >
-                Ψηλορείτης
+              <Link href="/" aria-label="Αρχική" className="nav-logo-row">
+                {/* priority: φορτώνει πρώτο. Τα width/height + το σταθερό ύψος κρατούν τη θέση, χωρίς άλμα. */}
+                <Image
+                  src={LOGO.src}
+                  alt=""
+                  width={LOGO.width}
+                  height={LOGO.height}
+                  priority
+                  sizes="64px"
+                  className="nav-logo-img"
+                  style={{ height: LOGO_HEIGHT, width: "auto" }}
+                />
               </Link>
 
               <div className="nav-row__right">
-                
-
                 <button
                   type="button"
                   className="nav-close-btn"
@@ -241,14 +256,8 @@ export function Component() {
                       className="menu-button-icon"
                       aria-hidden="true"
                     >
-                      <path
-                        d="M7.33333 16L7.33333 0L8.66667 0L8.66667 16Z"
-                        fill="currentColor"
-                      />
-                      <path
-                        d="M16 8.66667L0 8.66667L0 7.33333L16 7.33333Z"
-                        fill="currentColor"
-                      />
+                      <path d="M7.33333 16L7.33333 0L8.66667 0L8.66667 16Z" fill="currentColor" />
+                      <path d="M16 8.66667L0 8.66667L0 7.33333L16 7.33333Z" fill="currentColor" />
                     </svg>
                   </div>
                 </button>
@@ -310,16 +319,8 @@ export function Component() {
             <div className="menu-content-wrapper">
               <ul className="menu-list">
                 {LINKS.map((link, i) => (
-                  <li
-                    key={link.label}
-                    className="menu-list-item"
-                    data-shape={i + 1}
-                  >
-                    <Link
-                      href={link.href}
-                      className="nav-link"
-                      onClick={closeMenu}
-                    >
+                  <li key={link.label} className="menu-list-item" data-shape={i + 1}>
+                    <Link href={link.href} className="nav-link" onClick={closeForNavigation}>
                       <p
                         className="nav-link-text"
                         {...(i === 3 ? { "data-menu-fade": "" } : {})}

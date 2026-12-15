@@ -106,10 +106,10 @@ export default function Footer() {
 
             <div className="flex flex-wrap gap-5 text-sm text-[#F8F5EC]/75">
               <a
-                href="https://www.facebook.com/search/groups/?q=ΕΝΩΣΗ%20ΚΡΗΤΩΝ%20ΚΟΡΙΝΘΙΑΣ"
+                href="https://www.facebook.com/groups/enosikritonkorinthias/?locale=el_GR"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-[#C7A15A]"
+                className="transition-colors hover:text-[#ca5050]"
               >
                 Facebook
               </a>
@@ -124,7 +124,7 @@ export default function Footer() {
               </a>
 
               <a
-                href="https://www.youtube.com/results?search_query=Ένωση+Κρητών+Κορινθίας"
+                href="https://www.youtube.com/channel/UC8tzuxUjW5jkPJkDOmFSiEQ"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-[#C7A15A]"

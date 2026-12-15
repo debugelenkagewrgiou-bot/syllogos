@@ -1,8 +1,8 @@
+
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-const IMG = '/images/'
 const STRIPS = 7
 
 const FONT_HREF =
@@ -27,8 +27,8 @@ const DEFAULT_CARDS = [
     place: 'Η μουσική μας παράδοση',
     photo: '/images/4.png',
   },
-
 ]
+
 const POSE = [
   { x: -1.08, y: 0.1, z: -60, rz: -16, ry: 22, curl: 7 },
   { x: 0, y: -0.02, z: 0, rz: -4, ry: 4, curl: -6 },
@@ -52,7 +52,7 @@ const CSS = `
 
 .wch-top {
   position: absolute;
-  top: clamp(10px,1.8cqh,18px);
+  top: calc(var(--wch-nav) + clamp(10px,1.8cqh,18px));
   left: var(--wch-g);
   right: var(--wch-g);
   display: flex;
@@ -82,7 +82,7 @@ const CSS = `
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(clamp(10px,1.8cqh,18px) + 26px);
+  top: calc(var(--wch-nav) + clamp(10px,1.8cqh,18px) + 26px);
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -128,6 +128,7 @@ const CSS = `
   opacity: .42;
   mix-blend-mode: multiply;
   pointer-events: none;
+  will-change: transform;
   transform: translate(
     calc(var(--wch-px) * -22px + 3cqw),
     calc(var(--wch-py) * -10px + 4.6cqh)
@@ -138,6 +139,7 @@ const CSS = `
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
+  will-change: transform;
   transform:
     rotateX(calc(18deg + var(--wch-py) * -5deg))
     rotateY(calc(var(--wch-px) * 9deg));
@@ -170,6 +172,13 @@ const CSS = `
   transform-style: preserve-3d;
   animation: wch-bob 7s ease-in-out infinite;
   animation-delay: var(--b,0s);
+}
+
+.wch-root:not(.wch-ready) .wch-slam,
+.wch-root:not(.wch-ready) .wch-ghost,
+.wch-root:not(.wch-ready) .wch-bob,
+.wch-root:not(.wch-ready) .wch-in {
+  animation-play-state: paused;
 }
 
 .wch-strip {
@@ -364,8 +373,8 @@ const CSS = `
 
   .wch-stage {
     --wch-cw: min(28cqw,24cqh);
-    top: 27cqh !important;
-    height: 50cqh;
+    top: calc(27cqh + var(--wch-nav)) !important;
+    height: 46cqh;
   }
 }
 
@@ -422,7 +431,7 @@ function Card({ c, i, total }) {
                 width="420"
                 height="420"
                 draggable="false"
-                loading="lazy"
+                decoding="async"
               />
             </div>
 
@@ -527,7 +536,48 @@ export default function WordmarkCardHero({
   className = '',
 }) {
   const rootRef = useRef(null)
+  const [ready, setReady] = useState(false)
 
+  // Περιμένει γραμματοσειρά και εικόνες πριν ξεκινήσουν οι animations.
+  useEffect(() => {
+    let cancelled = false
+
+    const fontP = document.fonts
+      ? document.fonts.load(
+          '800 200px "Fira Sans Extra Condensed"',
+          'ΚΡΗΤΗ ΣΤΗΝ ΚΑΡΔΙΑ'
+        )
+      : Promise.resolve()
+
+    const imgP = cards.map(
+      (c) =>
+        new Promise((res) => {
+          const im = new Image()
+          im.src = c.photo
+
+          if (im.decode) im.decode().then(res, res)
+          else im.onload = im.onerror = res
+        })
+    )
+
+    const timeout = new Promise((res) => setTimeout(res, 2500))
+
+    Promise.race([Promise.all([fontP, ...imgP]), timeout]).then(() => {
+      if (cancelled) return
+
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!cancelled) setReady(true)
+        })
+      )
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [cards])
+
+  // Ελαφριά κίνηση των καρτών ανάλογα με τη θέση του δείκτη.
   useEffect(() => {
     const root = rootRef.current
     if (!root) return
@@ -613,12 +663,13 @@ export default function WordmarkCardHero({
   const vars = {
     height: typeof height === 'number' ? height + 'px' : height,
 
+    '--wch-nav': 'clamp(56px, 9cqh, 84px)',
     '--wch-field': field,
     '--wch-type': type,
     '--wch-g': 'clamp(14px, 2.4cqw, 36px)',
     '--wch-cw': 'clamp(120px, min(17cqw, 30cqh), 300px)',
-    '--wch-ct': '14cqh',
-    '--wch-ch': '68cqh',
+    '--wch-ct': 'calc(14cqh + var(--wch-nav))',
+    '--wch-ch': 'calc(68cqh - var(--wch-nav) * .6)',
     '--wch-blur': 'clamp(6px, 1.2cqw, 16px)',
     '--wch-px': '0',
     '--wch-py': '0',
@@ -626,8 +677,9 @@ export default function WordmarkCardHero({
 
   return (
     <section
+      id="arxikh"
       ref={rootRef}
-      className={'wch-root ' + className}
+      className={'wch-root ' + (ready ? 'wch-ready ' : '') + className}
       style={vars}
       aria-label={word}
       lang="el"

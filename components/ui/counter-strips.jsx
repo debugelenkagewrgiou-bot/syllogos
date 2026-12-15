@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -23,6 +22,7 @@ export function CounterStrips({
   const root = useRef(null);
   const settings = useRef({ speed, drift, lean, wheel, angle, band });
   const [reduced, setReduced] = useState(false);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     settings.current = { speed, drift, lean, wheel, angle, band };
@@ -34,6 +34,46 @@ export function CounterStrips({
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
+  }, []);
+
+  /* Περιμένει τις πρώτες φωτογραφίες κάθε σειράς, και μετά εμφανίζει ομαλά. */
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+
+    let cancelled = false;
+
+    const imgs = [...el.querySelectorAll("[data-row]")].flatMap((row) =>
+      [...row.querySelectorAll("img")].slice(0, 4)
+    );
+
+    const loaded = Promise.all(
+      imgs.map((img) =>
+        img.complete && img.naturalWidth
+          ? Promise.resolve()
+          : img.decode
+            ? img.decode().catch(() => {})
+            : new Promise((res) => {
+                img.onload = img.onerror = res;
+              })
+      )
+    );
+
+    const timeout = new Promise((res) => setTimeout(res, 3000)); // ασφάλεια
+
+    Promise.race([loaded, timeout]).then(() => {
+      if (cancelled) return;
+
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!cancelled) setReady(true);
+        })
+      );
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -408,6 +448,10 @@ export function CounterStrips({
       ref={root}
       data-lenis-prevent
       className={`relative isolate touch-pan-y overflow-hidden select-none ${className ?? ""}`}
+      style={{
+        opacity: ready ? 1 : 0,
+        transition: "opacity .8s ease",
+      }}
     >
       <Row items={top} place="top" tileWidth={tileWidth} gap={gap} />
       <Row items={bottom} place="bottom" tileWidth={tileWidth} gap={gap} />
@@ -499,7 +543,6 @@ function Tile({ item: it, bottom, width, gap, hidden }) {
       alt={hidden ? "" : it.alt ?? it.title ?? ""}
       draggable={false}
       decoding="async"
-      fetchPriority="low"
       className={fit}
     />
   );

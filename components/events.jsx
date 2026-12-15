@@ -1,7 +1,9 @@
-
 "use client";
 
 import { CounterStrips } from "@/components/ui/counter-strips";
+
+/* Ύψος του navigation σε px. Ρύθμισέ το αν χρειάζεται. */
+const NAV = 84;
 
 const settings = {
   angle: 9,
@@ -49,7 +51,13 @@ export default function EventsGallery(props) {
     <section
       id="drasis"
       lang="el"
-      className="w-full overflow-hidden bg-[#F8F5EC] py-12 md:py-16"
+      className="w-full overflow-hidden bg-[#F8F5EC] pb-12 md:pb-16"
+      style={{
+        /* Όταν πατάς σύνδεσμο προς το #drasis, ο τίτλος μένει κάτω από το navigation */
+        scrollMarginTop: NAV,
+        /* Και όταν η ενότητα είναι στην κορυφή της σελίδας */
+        paddingTop: NAV + 24,
+      }}
     >
       <div className="mx-auto mb-8 max-w-6xl px-5 text-center">
         <p className="mb-2 text-sm font-medium uppercase tracking-[0.2em] text-[#9E2638]">

@@ -1,864 +1,700 @@
-
 "use client"
 
-import React, { useEffect, useRef } from "react"
-import ClothWorksGallery from "@/components/ui/cloth-works-gallery"
+import * as React from "react"
 
-const departments = [
+/* Σελίδα «Τμήματα»: το λεύκωμα-φάκελος (Frosted Folder Lookbook) σε απλό JSX.
+   Αισθητική όπως το hero: κρεμ ταμπλό #f8f5ec, μπλε μελάνι #123c56, κόκκινο #9e2638, χρυσό #c7a15a, μαύρο #17191b.
+   Ο φάκελος γέρνει προς το δείκτη· με κλικ ανοίγει, βγαίνει το clip, γυρίζει το εξώφυλλο και τα τρία τμήματα
+   γλιστρούν πάνω στο τραπέζι, με τις ώρες των μαθημάτων τυπωμένες πάνω τους. */
+
+/* ------------------------------------------------------------------ */
+/* Περιεχόμενο                                                         */
+/* ------------------------------------------------------------------ */
+
+/* Φωτογραφίες: κάθετες/τετράγωνες, στο /public/images/tmimata/ */
+const SHEETS = [
   {
-    src: "/images/tmimata/1.jpg",
+    image: "/images/tmimata/1.jpg",
+    alt: "Χοροί ενηλίκων. Γνώρισε την κρητική παράδοση μέσα από τον χορό, με τμήματα για αρχάριους, μεσαίους και προχωρημένους.",
+    code: "Τμήμα 01",
     title: "Χοροί Ενηλίκων",
-    description:
-      "Γνώρισε την κρητική παράδοση μέσα από τον χορό. Τμήματα για αρχάριους, μεσαίους και προχωρημένους.",
-    tags: ["Αρχάριοι", "Μεσαίο", "Προχωρημένοι"],
+    hours: [
+      { day: "Δευ", time: "20:00–21:00", level: "Μεσαίο" },
+      { day: "Δευ", time: "21:00–22:00", level: "Προχωρημένο" },
+      { day: "Τρί", time: "21:00–22:00", level: "Προχωρημένο" },
+      { day: "Τετ", time: "19:00–20:00", level: "Αρχάριο" },
+      { day: "Πέμ", time: "21:00–22:00", level: "Μεσαίο" },
+    ],
   },
   {
-    src: "/images/tmimata/2.jpg",
+    image: "/images/tmimata/2.jpg",
+    alt: "Γυναικείος σόλο χορός. Ένα τμήμα αφιερωμένο στον γυναικείο ατομικό χορό, για διαφορετικά επίπεδα.",
+    code: "Τμήμα 02",
     title: "Γυναικείος Σόλο Χορός",
-    description:
-      "Ένα ξεχωριστό τμήμα αφιερωμένο στον γυναικείο ατομικό χορό, με μαθήματα για διαφορετικά επίπεδα.",
-    tags: ["Αρχάριο", "Μεσαίο", "Προχωρημένο"],
+    hours: [
+      { day: "Τετ", time: "20:00–21:00", level: "Αρχάριο" },
+      { day: "Τετ", time: "21:00–22:00", level: "Προχωρημένο" },
+      { day: "Παρ", time: "20:00–21:00", level: "Μεσαίο" },
+      { day: "Παρ", time: "21:00–22:00", level: "Προχωρημένο" },
+    ],
   },
   {
-    src: "/images/tmimata/3.jpg",
+    image: "/images/tmimata/3.jpg",
+    alt: "Παιδικό τμήμα. Τα παιδιά έρχονται σε επαφή με την κρητική παράδοση και γνωρίζουν τη χαρά της ομάδας.",
+    code: "Τμήμα 03",
     title: "Παιδικό Τμήμα",
-    description:
-      "Τα παιδιά έρχονται σε επαφή με την κρητική παράδοση, μαθαίνουν τα βήματα και γνωρίζουν τη χαρά της ομάδας.",
-    tags: ["Παιδιά", "Αρχάριοι", "Προχωρημένοι"],
-  },
-]
-
-const schedule = [
-  {
-    day: "Δευτέρα",
-    classes: [
-      { time: "20:00 – 21:00", name: "Ενηλίκων", level: "Μεσαίο" },
-      { time: "21:00 – 22:00", name: "Ενηλίκων", level: "Προχωρημένο" },
-    ],
-  },
-  {
-    day: "Τρίτη",
-    classes: [
-      { time: "21:00 – 22:00", name: "Ενηλίκων", level: "Προχωρημένο" },
-    ],
-  },
-  {
-    day: "Τετάρτη",
-    classes: [
-      { time: "19:00 – 20:00", name: "Ενηλίκων", level: "Αρχάριο" },
-      {
-        time: "20:00 – 21:00",
-        name: "Γυναικείου ατομικού",
-        level: "Αρχάριο",
-      },
-      {
-        time: "21:00 – 22:00",
-        name: "Γυναικείου ατομικού",
-        level: "Προχωρημένο",
-      },
-    ],
-  },
-  {
-    day: "Πέμπτη",
-    classes: [
-      { time: "21:00 – 22:00", name: "Ενηλίκων", level: "Μεσαίο" },
-    ],
-  },
-  {
-    day: "Παρασκευή",
-    classes: [
-      {
-        time: "20:00 – 21:00",
-        name: "Γυναικείου ατομικού",
-        level: "Μεσαίο",
-      },
-      {
-        time: "21:00 – 22:00",
-        name: "Γυναικείου ατομικού",
-        level: "Προχωρημένο",
-      },
-    ],
-  },
-  {
-    day: "Σάββατο",
-    classes: [
-      { time: "17:00 – 18:00", name: "Παιδικό", level: "Αρχάριο" },
-      { time: "18:00 – 19:00", name: "Παιδικό", level: "Προχωρημένο" },
+    hours: [
+      { day: "Σάβ", time: "17:00–18:00", level: "Αρχάριο" },
+      { day: "Σάβ", time: "18:00–19:00", level: "Προχωρημένο" },
     ],
   },
 ]
 
-const teachers = [
-  {
-    name: "Νίκος Δασκαλάκης",
-    role: "Δάσκαλος",
-  },
-  {
-    name: "Παναγιώτα Κουρεμένου",
-    role: "Δασκάλα",
-  },
-  {
-    name: "Παναγιώτης Χουμάς",
-    role: "Δάσκαλος",
-  },
+const COVER = {
+  title: "Τμήματα",
+  subtitle: "Ένωση Κρητών Κορινθίας",
+  line: "«Ο Ψηλορείτης» · από το 1949",
+  footer: "Κρήτη στην καρδιά",
+  wordmark: "Κρήτη",
+  openLabel: "Άνοιγμα φακέλου",
+  closeLabel: "Κλείσιμο φακέλου",
+}
+
+/* Χρώματα: κρεμ ταμπλό όπως στο hero, και φάκελος από σκούρο μαύρο πλαστικό με κόκκινη απόχρωση (tint),
+   χωρίς μπλε. Το μπλε μένει μόνο ως μελάνι στα κείμενα των φύλλων. */
+const COLORS = {
+  tint: "#9e2638",
+  paper: "#fffdf7",
+  background: "#f8f5ec",
+}
+
+/* ------------------------------------------------------------------ */
+/* Γεωμετρία και κίνηση: καθαρά μαθηματικά, χωρίς DOM                   */
+/* ------------------------------------------------------------------ */
+
+const ASPECT = 0.75
+const SPINE = 0.07
+const HINT_H = 26
+const PRINT_RATIO = 1.36
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
+
+/* Λευκές σελίδες που μένουν μέσα στον φάκελο: μετατόπιση κέντρου, μέγεθος (ως ποσοστό του φακέλου) και γωνία. */
+const PAPER = [
+  { dx: 0.05, dy: -0.04, w: 0.9, h: 0.955, r: -1.6 },
+  { dx: 0.062, dy: 0.004, w: 0.94, h: 0.93, r: 1.1 },
+  { dx: 0.055, dy: 0.036, w: 0.86, h: 0.96, r: -0.5 },
 ]
+/* Οι εκτυπώσεις από πάνω: πλάγια μετατόπιση και γωνία της καθεμιάς στη στοίβα. */
+const STACK = [
+  { dx: -0.02, r: -2.2 },
+  { dx: 0.025, r: 1.4 },
+  { dx: -0.01, r: -0.8 },
+  { dx: 0.015, r: 0.6 },
+]
+const SPREAD_R = [-3, 1.6, -1.4, 2.8]
 
-function Reveal({ children, className = "", delay = 0 }) {
-  const ref = useRef(null)
-
-  useEffect(() => {
-    const element = ref.current
-    if (!element) return
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          element.classList.add("tm-visible")
-          observer.unobserve(element)
-        }
-      },
-      { threshold: 0.12 }
+function layoutFor(W, H, n) {
+  const compact = W < 700
+  const g = compact ? 16 : W < 1100 ? 40 : 56
+  const vp = compact ? 18 : 28
+  // ο φάκελος κάθεται στη μέση ανάμεσα στην κορυφή της σκηνής και την ένδειξη από κάτω
+  const cy = (H - vp - HINT_H) / 2
+  const areaH = cy * 2 - vp * 2
+  // στις πλατιές οθόνες χωράει το ανοιχτό σχήμα και το clip δίπλα του· στα κινητά το εξώφυλλο κρεμά έξω από την αριστερή άκρη
+  const fh = Math.max(
+    120,
+    Math.round(
+      compact
+        ? Math.min(areaH / 1.14, (W - g * 2) / 1.1 / ASPECT)
+        : Math.min(areaH / 1.3, H * 0.66, (W / 2 - g) / 1.23 / ASPECT)
     )
+  )
+  const fw = Math.round(fh * ASPECT)
+  const closed = { x: W / 2 - fw / 2, y: cy - fh / 2 }
+  // οι εκτυπώσεις κρατούν ένα μέγεθος, μέσα στον φάκελο και πάνω στο τραπέζι
+  const cols = compact ? 2 : Math.max(1, n)
+  const rows = Math.ceil(Math.max(1, n) / cols)
+  const gap = Math.max(12, Math.round(fw * 0.06))
+  // μια στριμμένη εκτύπωση είναι πλατύτερη από το κουτί της: κρατάμε και τις γωνίες της μέσα στο περιθώριο
+  const turn = Math.sin(((compact ? 1.5 : 3) * Math.PI) / 180) * (PRINT_RATIO / 2)
+  const pw = Math.floor(
+    Math.min(
+      (W - g * 2 - gap * (cols - 1)) / (cols + turn * 2),
+      fw * 0.66,
+      compact ? (fh * 1.1 - gap * (rows - 1)) / rows / PRINT_RATIO : fw
+    )
+  )
+  const ph = Math.round(pw * PRINT_RATIO)
+  const cards = []
+  for (let i = 0; i < n; i++) {
+    const c = i % cols
+    const r = Math.floor(i / cols)
+    const inRow = Math.min(cols, n - r * cols)
+    cards.push({
+      x: W / 2 + (c - (inRow - 1) / 2) * (pw + gap),
+      y: cy + (r - (rows - 1) / 2) * (ph + gap),
+      r: compact ? SPREAD_R[i % 4] * 0.5 : SPREAD_R[i % 4],
+    })
+  }
+  // το binder clip: πού κάθεται το σαγόνι του στην άκρη του φακέλου και πού ακουμπά στο τραπέζι όταν βγει
+  const bcW = fw * (compact ? 0.24 : 0.27)
+  const jaw = { x: closed.x + fw - (bcW * 8) / 120, y: closed.y + fh * 0.415 }
+  const hintTop = H - vp - HINT_H
+  const rest = compact
+    ? { x: W / 2 + fw * 0.3, y: closed.y + fh + (hintTop - closed.y - fh) * 0.52, r: -16 }
+    : { x: jaw.x + fw * 0.43 + bcW * 0.92, y: closed.y + fh * 0.97, r: 18 }
+  const via = compact
+    ? { x: jaw.x + bcW * 0.55, y: jaw.y + (rest.y - jaw.y) * 0.35 }
+    : { x: jaw.x + (rest.x - jaw.x) * 0.85, y: jaw.y }
+  return { W, H, compact, g, vp, cy, fw, fh, closed, pw, ph, gap, cards, n, bcW, jaw, rest, via }
+}
 
-    observer.observe(element)
+function restState(n, open) {
+  const v = open ? 1 : 0
+  return {
+    cover: v,
+    vc: 0,
+    clip: v,
+    vk: 0,
+    prints: Array.from({ length: n }, () => v),
+    vp: Array.from({ length: n }, () => 0),
+  }
+}
 
-    return () => observer.disconnect()
+/* Προχωρά τα ελατήρια κατά ms. Η σειρά προκύπτει από συνθήκες, όχι από ρολόι:
+   άνοιγμα: βγαίνει το clip, μετά στρίβει και προσγειώνεται το εξώφυλλο, μετά φεύγουν οι εκτυπώσεις από την κορυφή της στοίβας·
+   κλείσιμο: οι εκτυπώσεις γυρίζουν πίσω από τον πάτο της στοίβας, μετά κλείνει το εξώφυλλο, μετά μπαίνει ξανά το clip.
+   Επιστρέφει true όταν όλα ησυχάσουν. */
+function step(S, open, ms) {
+  const n = S.prints.length
+  let left = Math.min(ms, 100) / 1000
+  while (left > 1e-6) {
+    const dt = Math.min(left, 0.008)
+    left -= dt
+    const clipTo = open || S.cover > 0.02 ? 1 : 0
+    S.vk += ((clipTo - S.clip) * 110 - S.vk * 19) * dt
+    S.clip += S.vk * dt
+    let home = true
+    for (let i = 0; i < n; i++) if (S.prints[i] > 0.06) home = false
+    const coverTo = open ? (S.clip > 0.4 || S.cover > 0.001 ? 1.07 : -0.07) : home ? -0.07 : 1.07
+    S.vc += ((coverTo - S.cover) * 22 - S.vc * 5.4) * dt
+    S.cover += S.vc * dt
+    if (S.cover > 1) {
+      S.cover = 1
+      S.vc = S.vc > 0.3 ? -S.vc * 0.3 : 0
+    } else if (S.cover < 0) {
+      S.cover = 0
+      S.vc = S.vc < -0.3 ? -S.vc * 0.24 : 0
+    }
+    for (let i = 0; i < n; i++) {
+      const p = S.prints[i]
+      const to = open
+        ? (S.cover > 0.56 && (i === n - 1 || S.prints[i + 1] > 0.2)) || p > 0.02
+          ? 1
+          : 0
+        : i === 0 || S.prints[i - 1] < 0.8 || p < 0.98
+          ? 0
+          : 1
+      S.vp[i] += ((to - p) * 90 - S.vp[i] * 15.5) * dt
+      S.prints[i] = p + S.vp[i] * dt
+    }
+  }
+  const goal = open ? 1 : 0
+  let still = Math.abs(S.clip - goal) < 0.002 && Math.abs(S.vk) < 0.02 && S.cover === goal && S.vc === 0
+  for (let i = 0; i < n; i++) if (Math.abs(S.prints[i] - goal) > 0.002 || Math.abs(S.vp[i]) > 0.02) still = false
+  if (still) {
+    S.clip = goal
+    S.vk = 0
+    for (let i = 0; i < n; i++) {
+      S.prints[i] = goal
+      S.vp[i] = 0
+    }
+  }
+  return still
+}
+
+/* lift: 0..1, πόσο έχει σηκώσει ένα hover τις εκτυπώσεις μέσα στον κλειστό φάκελο. */
+function pose(L, S, lift) {
+  const angle = clamp01(S.cover) * 180
+  const cos = Math.cos((angle * Math.PI) / 180)
+  // η κάμερα κρατά όλο τον φάκελο στο κέντρο καθώς το εξώφυλλο ανοίγει προς τα αριστερά· στα κινητά το πίσω εξώφυλλο μένει στη θέση του
+  const leftEdge = L.compact ? 0 : Math.min(0, SPINE * L.fw + (1 - SPINE) * L.fw * cos)
+  const bx = L.W / 2 - (leftEdge + L.fw) / 2
+  const by = L.closed.y
+  const prints = []
+  for (let i = 0; i < L.n; i++) {
+    const k = STACK[i % 4]
+    const p = S.prints[i]
+    const pc = clamp01(p)
+    const hx = bx + L.fw * (0.535 + k.dx)
+    const hy = by + L.fh * (0.04 + i * 0.012) + L.ph / 2 - lift * (1 - clamp01(S.cover * 6)) * (0.06 + 0.012 * i) * L.fh
+    const c = L.cards[i]
+    const swing = Math.max(-5, Math.min(5, S.vp[i] * 1.5)) * (c.x < hx ? 1 : -1)
+    prints.push({
+      x: hx + (c.x - hx) * p,
+      y: hy + (c.y - hy) * p,
+      r: k.r + (c.r - k.r) * p + swing * Math.sin(pc * Math.PI),
+      p,
+    })
+  }
+  const u = Math.max(0, Math.min(1.02, S.clip))
+  const jx = (1 - u) * (1 - u) * L.jaw.x + 2 * (1 - u) * u * L.via.x + u * u * L.rest.x
+  const jy = (1 - u) * (1 - u) * L.jaw.y + 2 * (1 - u) * u * L.via.y + u * u * L.rest.y
+  return {
+    bx,
+    by,
+    angle,
+    // στις 90° το εξώφυλλο φαίνεται από την άκρη: εκεί αλλάζουν η τυπωμένη όψη και η σειρά των εκτυπώσεων
+    front: angle < 90,
+    // αντανάκλαση καθώς το πλαστικό περνά μέσα από το φως
+    flash: Math.sin((angle * Math.PI) / 180) * 0.2,
+    clip: { x: jx, y: jy, r: L.rest.r * u },
+    prints,
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Στυλ                                                                */
+/* ------------------------------------------------------------------ */
+
+const NOISE =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")"
+
+/* Παλέτα: κρεμ #f8f5ec (ταμπλό), μπλε #123c56 (μελάνι), κόκκινο #9e2638, χρυσό #c7a15a, μαύρο #17191b */
+const CSS =
+  ".ffl-root{position:relative;overflow:hidden;width:100%;background:var(--ffl-bg);color:#17191b;font-family:ui-sans-serif,system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;isolation:isolate}" +
+  ".ffl-root img{max-width:none}" +
+  ".ffl-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(52% 46% at 50% 47%,rgba(199,161,90,.22),transparent 72%)}" +
+  ".ffl-rig{position:absolute;inset:0;perspective:1900px}" +
+  ".ffl-shell{position:absolute;left:0;top:0;perspective:2600px;cursor:pointer;-webkit-tap-highlight-color:transparent}" +
+  ".ffl-back{position:absolute;inset:0;z-index:1;border-radius:3px 11px 11px 3px;background:linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 46%,#1c1517),#241a1d 34%,#140f11 70%,color-mix(in srgb,var(--ffl-tint) 52%,#1c1517));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 46%,transparent),0 40px 80px -30px rgba(23,25,27,.5)}" +
+  ".ffl-tab{position:absolute;z-index:1;left:100%;top:52%;width:3.6%;height:25%;margin-left:-1px;border-radius:0 7px 7px 0;background:linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 62%,#1c1517),color-mix(in srgb,var(--ffl-tint) 36%,#1c1517));box-shadow:inset -1px 0 0 color-mix(in srgb,var(--ffl-tint) 70%,#fff)}" +
+  ".ffl-paper{position:absolute;z-index:1;border-radius:2px;background:linear-gradient(180deg,#fffdf7,#f1ecdd);box-shadow:0 0 0 1px rgba(23,25,27,.1),0 6px 16px -8px rgba(23,25,27,.45)}" +
+  ".ffl-ruled:after{content:'';position:absolute;inset:9% 11% 12%;background:repeating-linear-gradient(180deg,transparent 0 3.2%,rgba(18,60,86,.12) 3.2% 3.5%)}" +
+  ".ffl-sheet{position:absolute;left:0;top:0;z-index:2}" +
+  ".ffl-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:var(--ffl-m);background:var(--ffl-paper);border-radius:2px;box-shadow:0 0 0 1px rgba(23,25,27,.12),0 10px 24px -10px rgba(23,25,27,.5);transition:transform .38s cubic-bezier(.2,.8,.2,1),box-shadow .38s}" +
+  ".ffl-photo{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:#123c56}" +
+  ".ffl-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}" +
+  ".ffl-cap{flex:none;display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:3px;align-items:baseline;padding-top:var(--ffl-m);color:#17191b;font-size:var(--ffl-c);line-height:1.25}" +
+  ".ffl-name{font-weight:700;letter-spacing:-.005em;color:#123c56}" +
+  ".ffl-code{font-size:.78em;letter-spacing:.16em;text-transform:uppercase;color:#9e2638;white-space:nowrap}" +
+  ".ffl-det{grid-column:1 / -1;font-size:.86em;color:rgba(23,25,27,.58);white-space:nowrap}" +
+  ".ffl-hrs{grid-column:1 / -1;list-style:none;margin:calc(var(--ffl-m) * .5) 0 0;padding:calc(var(--ffl-m) * .6) 0 0;border-top:1px solid rgba(18,60,86,.18);display:grid;gap:2px;font-size:.86em;line-height:1.3}" +
+  ".ffl-hrs li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px}" +
+  ".ffl-hrs b{font-weight:700;color:#123c56;white-space:nowrap;font-variant-numeric:tabular-nums}" +
+  ".ffl-hrs span{color:rgba(23,25,27,.62)}" +
+  ".ffl-open .ffl-sheet:hover .ffl-in{transform:translateY(-8px);box-shadow:0 0 0 1px rgba(23,25,27,.12),0 26px 44px -14px rgba(23,25,27,.55)}" +
+  ".ffl-cover{position:absolute;z-index:3;top:0;bottom:0;right:0;border-radius:2px 11px 11px 2px;" +
+  "background:linear-gradient(90deg,color-mix(in srgb,var(--ffl-tint) 30%,transparent),transparent 9%,transparent 93%,color-mix(in srgb,var(--ffl-tint) 26%,transparent))," +
+  "linear-gradient(180deg,color-mix(in srgb,var(--ffl-tint) 50%,rgba(36,20,24,.5)),rgba(28,18,20,.93) 18%,rgba(18,12,14,.97) 56%,rgba(24,16,18,.93) 80%,color-mix(in srgb,var(--ffl-tint) 60%,rgba(30,16,20,.7)));" +
+  "-webkit-backdrop-filter:blur(7px) saturate(1.15);backdrop-filter:blur(7px) saturate(1.15);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ffl-tint) 62%,transparent),inset 0 0 46px color-mix(in srgb,var(--ffl-tint) 20%,transparent)}" +
+  ".ffl-cover:before{content:'';position:absolute;inset:0;border-radius:inherit;background-image:" + "NOISE_URL" + ";opacity:.11;mix-blend-mode:overlay;pointer-events:none}" +
+  ".ffl-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 22%,rgba(255,244,220,var(--ffl-fl)) 50%,transparent 78%),radial-gradient(60% 46% at var(--ffl-lx) var(--ffl-ly),rgba(255,240,214,.26),rgba(255,240,214,.06) 46%,transparent 70%)}" +
+  ".ffl-face{position:absolute;inset:0}" +
+  ".ffl-head{position:absolute;left:13.5%;top:30.5%;display:grid;row-gap:.9em;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.3em;line-height:1;color:rgba(248,245,236,.86)}" +
+  ".ffl-title{margin:0 0 .25em;font-size:var(--ffl-t);font-weight:400;letter-spacing:.2em;color:#f8f5ec}" +
+  ".ffl-head p{margin:0}" +
+  ".ffl-foot{position:absolute;left:13.5%;right:8%;bottom:4.2%;display:flex;align-items:center;justify-content:space-between;gap:6%}" +
+  ".ffl-foot p{margin:0;flex:none;text-transform:uppercase;font-size:var(--ffl-s);letter-spacing:.3em;line-height:1;color:rgba(248,245,236,.8)}" +
+  ".ffl-mark{flex:0 1 54%;min-width:0;height:auto;display:block;overflow:visible}" +
+  ".ffl-spine{position:absolute;z-index:4;left:0;top:0;bottom:0;border-radius:3px 0 0 3px;pointer-events:none;background:linear-gradient(90deg,rgba(248,245,236,.92),rgba(222,200,150,.62) 30%,rgba(248,240,220,.74) 34%,rgba(199,161,90,.5) 63%,rgba(240,226,190,.6) 67%,rgba(160,120,50,.36));box-shadow:inset 1px 0 0 rgba(255,250,235,.8),-10px 0 26px -12px rgba(220,190,120,.4)}" +
+  ".ffl-pclip{position:absolute;left:5.6%;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}" +
+  ".ffl-bclip{position:absolute;z-index:9;left:0;top:0;overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(23,25,27,.5))}" +
+  ".ffl-hint{position:absolute;left:0;right:0;margin:0 auto;width:max-content;display:flex;align-items:center;gap:.9em;padding:0 14px;border:0;background:none;cursor:pointer;color:rgba(18,60,86,.75);font:inherit;font-size:10px;line-height:1;letter-spacing:.3em;text-transform:uppercase;border-radius:999px;transition:color .25s}" +
+  ".ffl-hint:hover{color:#123c56}" +
+  ".ffl-hint:focus-visible{outline:1px solid #c7a15a;outline-offset:2px}" +
+  ".ffl-hint i{display:block;width:5px;height:5px;border-radius:50%;background:#9e2638;box-shadow:0 0 10px rgba(158,38,56,.55)}" +
+  "@media (prefers-reduced-motion:reduce){.ffl-in,.ffl-hint{transition:none}.ffl-open .ffl-sheet:hover .ffl-in{transform:none}}"
+
+const STYLE = CSS.replace("NOISE_URL", NOISE)
+
+/* ------------------------------------------------------------------ */
+/* Component                                                           */
+/* ------------------------------------------------------------------ */
+
+function FolderBook({
+  title,
+  subtitle,
+  line,
+  footer,
+  wordmark,
+  sheets,
+  openLabel,
+  closeLabel,
+  tint,
+  paper,
+  background,
+  defaultOpen = false,
+  height = "100svh",
+}) {
+  const list = React.useMemo(() => sheets.slice(0, 4), [sheets])
+  const n = list.length
+  const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "")
+  const [open, setOpen] = React.useState(defaultOpen)
+  const [L, setL] = React.useState(null)
+
+  const rootRef = React.useRef(null)
+  const shellRef = React.useRef(null)
+  const coverRef = React.useRef(null)
+  const faceRef = React.useRef(null)
+  const bclipRef = React.useRef(null)
+  const sheetRefs = React.useRef([])
+  const gradRef = React.useRef(null)
+  const lightRef = React.useRef(null)
+  const glossRef = React.useRef(null)
+  const m = React.useRef({
+    L: null, S: restState(n, defaultOpen), open: defaultOpen, raf: 0, last: 0, reduced: false,
+    mx: 0, my: 0, tx: 0, ty: 0, vx: 0, vy: 0, hover: 0, lift: 0, vl: 0,
+  })
+
+  const paint = React.useCallback(() => {
+    const s = m.current
+    const lay = s.L
+    const shell = shellRef.current
+    const cover = coverRef.current
+    if (!lay || !shell || !cover) return
+    const P = pose(lay, s.S, s.lift)
+    const amp = 10 - 7.5 * (P.angle / 180)
+    shell.style.transformOrigin = (lay.W / 2 - P.bx).toFixed(1) + "px " + (lay.cy - P.by).toFixed(1) + "px"
+    shell.style.transform =
+      "translate3d(" + P.bx.toFixed(2) + "px," + P.by.toFixed(2) + "px,0) rotateX(" + (-s.ty * amp).toFixed(3) + "deg) rotateY(" + (s.tx * amp).toFixed(3) + "deg)"
+    shell.style.setProperty("--ffl-lx", (50 + s.tx * 40).toFixed(1) + "%")
+    shell.style.setProperty("--ffl-ly", (38 + s.ty * 34).toFixed(1) + "%")
+    shell.style.setProperty("--ffl-fl", P.flash.toFixed(3))
+    cover.style.transform = "rotateY(" + (-P.angle).toFixed(2) + "deg)"
+    if (faceRef.current) faceRef.current.style.opacity = P.front ? "1" : "0"
+    for (let i = 0; i < P.prints.length; i++) {
+      const el = sheetRefs.current[i]
+      if (!el) continue
+      const q = P.prints[i]
+      // μέσα στον φάκελο οι εκτυπώσεις κάθονται βαθύτερα από το εξώφυλλο, γι' αυτό γλιστρούν λίγο αντίθετα όταν γέρνει
+      const deep = (1 - Math.max(0, Math.min(1, q.p))) * lay.fw * 0.007 * (1 + i * 0.2)
+      el.style.transform =
+        "translate3d(" + (q.x - lay.pw / 2 - P.bx - s.tx * deep).toFixed(2) + "px," + (q.y - lay.ph / 2 - P.by - s.ty * deep).toFixed(2) + "px,0) rotate(" + q.r.toFixed(3) + "deg)"
+      el.style.zIndex = P.front ? "2" : "6"
+    }
+    // το clip ακουμπά στο τραπέζι, όχι στον φάκελο: αφαιρούμε τη δική του μετακίνηση
+    const bc = bclipRef.current
+    if (bc) bc.style.transform = "translate3d(" + (P.clip.x - lay.jaw.x - (P.bx - lay.closed.x)).toFixed(2) + "px," + (P.clip.y - lay.jaw.y).toFixed(2) + "px,0) rotate(" + P.clip.r.toFixed(2) + "deg)"
+    // το μέταλλο ακολουθεί το φως
+    if (gradRef.current) gradRef.current.setAttribute("gradientTransform", "rotate(" + (18 + s.tx * 50 + s.ty * 24).toFixed(1) + " .5 .5)")
+    if (lightRef.current) lightRef.current.setAttribute("azimuth", (235 + s.tx * 70).toFixed(1))
+    if (glossRef.current) glossRef.current.setAttribute("x", (86 + s.tx * 9).toFixed(1))
   }, [])
+
+  const kick = React.useCallback(() => {
+    const s = m.current
+    if (s.raf) return
+    s.last = 0
+    const tick = () => {
+      const now = performance.now()
+      const dt = s.last ? Math.min(100, now - s.last) : 16
+      s.last = now
+      let still = true
+      if (s.reduced) {
+        s.S = restState(s.S.prints.length, s.open)
+        s.tx = s.ty = s.vx = s.vy = s.lift = s.vl = 0
+      } else {
+        still = step(s.S, s.open, dt)
+        // και η κλίση και το σήκωμα ακολουθούν ελατήρια, ώστε ο φάκελος να έχει βάρος
+        let left = dt / 1000
+        while (left > 1e-6) {
+          const h = Math.min(left, 0.008)
+          left -= h
+          s.vx += ((s.mx - s.tx) * 70 - s.vx * 11.5) * h
+          s.tx += s.vx * h
+          s.vy += ((s.my - s.ty) * 70 - s.vy * 11.5) * h
+          s.ty += s.vy * h
+          s.vl += ((s.hover - s.lift) * 150 - s.vl * 14) * h
+          s.lift += s.vl * h
+        }
+        if (Math.abs(s.mx - s.tx) > 0.002 || Math.abs(s.my - s.ty) > 0.002 || Math.abs(s.vx) > 0.01 || Math.abs(s.vy) > 0.01) still = false
+        if (Math.abs(s.hover - s.lift) > 0.003 || Math.abs(s.vl) > 0.01) still = false
+      }
+      paint()
+      s.raf = still ? 0 : requestAnimationFrame(tick)
+    }
+    s.raf = requestAnimationFrame(tick)
+  }, [paint])
+
+  React.useEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    m.current.reduced = mq.matches
+    const onMq = () => {
+      m.current.reduced = mq.matches
+      kick()
+    }
+    mq.addEventListener("change", onMq)
+    const ro = new ResizeObserver((entries) => {
+      const r = entries[0].contentRect
+      if (r.width < 10 || r.height < 10) return
+      const lay = layoutFor(r.width, r.height, n)
+      m.current.L = lay
+      if (m.current.S.prints.length !== n) m.current.S = restState(n, m.current.open)
+      setL(lay)
+    })
+    ro.observe(el)
+    return () => {
+      ro.disconnect()
+      mq.removeEventListener("change", onMq)
+      cancelAnimationFrame(m.current.raf)
+      m.current.raf = 0
+    }
+  }, [n, kick])
+
+  React.useLayoutEffect(() => {
+    paint()
+  }, [L, paint])
+
+  const toggle = React.useCallback(
+    (next) => {
+      const s = m.current
+      const to = next === undefined ? !s.open : next
+      if (to === s.open) return
+      s.open = to
+      if (to) s.hover = 0
+      setOpen(to)
+      kick()
+    },
+    [kick]
+  )
+
+  // το Escape το κλείνει όπου κι αν είναι η εστίαση
+  React.useEffect(() => {
+    if (!open) return
+    const onKey = (e) => {
+      if (e.key === "Escape") toggle(false)
+    }
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [open, toggle])
+
+  const onPointerMove = (e) => {
+    const s = m.current
+    if (e.pointerType !== "mouse" || s.reduced) return
+    const r = e.currentTarget.getBoundingClientRect()
+    s.mx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1))
+    s.my = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1))
+    kick()
+  }
+  const onPointerLeave = () => {
+    const s = m.current
+    s.mx = s.my = 0
+    s.hover = 0
+    kick()
+  }
+  const onHover = (v) => (e) => {
+    const s = m.current
+    if (e.pointerType !== "mouse" || s.reduced) return
+    s.hover = s.open ? 0 : v
+    kick()
+  }
+
+  const fw = L ? L.fw : 0
+  const fh = L ? L.fh : 0
+  const pw = L ? L.pw : 0
+  const vars = {
+    "--ffl-bg": background,
+    "--ffl-tint": tint,
+    "--ffl-paper": paper,
+    "--ffl-t": (L ? Math.max(11, Math.min(19, fw * 0.031)) : 12).toFixed(2) + "px",
+    "--ffl-s": (L ? Math.max(7, Math.min(10.5, fw * 0.0165)) : 8).toFixed(2) + "px",
+    "--ffl-c": (L ? Math.max(9.5, Math.min(13, pw * 0.056)) : 11).toFixed(2) + "px",
+    "--ffl-m": (L ? Math.max(6, Math.round(pw * 0.05)) : 8) + "px",
+    "--ffl-lx": "50%",
+    "--ffl-ly": "38%",
+    "--ffl-fl": "0",
+  }
+  const pcH = fh * 0.17
+  const bcW = L ? L.bcW : 0
 
   return (
     <div
-      ref={ref}
-      className={`tm-reveal ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
+      ref={rootRef}
+      lang="el"
+      className={"ffl-root" + (open ? " ffl-open" : "")}
+      style={{ ...vars, height, minHeight: height }}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
     >
-      {children}
+      <style dangerouslySetInnerHTML={{ __html: STYLE }} />
+      <div className="ffl-glow" aria-hidden="true" />
+      <div className="ffl-rig" style={{ visibility: L ? "visible" : "hidden" }}>
+        <div
+          ref={shellRef}
+          className="ffl-shell"
+          style={{ width: fw, height: fh }}
+          onClick={() => toggle()}
+          onPointerEnter={onHover(1)}
+          onPointerLeave={onHover(0)}
+        >
+          <div className="ffl-back" aria-hidden="true" />
+          {L && !L.compact ? <div className="ffl-tab" aria-hidden="true" /> : null}
+          {PAPER.map((k, i) => (
+            <div
+              key={i}
+              className={"ffl-paper" + (i === PAPER.length - 1 ? " ffl-ruled" : "")}
+              aria-hidden="true"
+              style={{
+                left: ((0.5 + k.dx - k.w / 2) * 100).toFixed(2) + "%",
+                top: ((0.5 + k.dy - k.h / 2) * 100).toFixed(2) + "%",
+                width: (k.w * 100).toFixed(2) + "%",
+                height: (k.h * 100).toFixed(2) + "%",
+                transform: "rotate(" + k.r + "deg)",
+              }}
+            />
+          ))}
+          {list.map((sh, i) => (
+            <div
+              key={i}
+              ref={(el) => {
+                sheetRefs.current[i] = el
+              }}
+              className="ffl-sheet"
+              style={{ width: pw, height: L ? L.ph : 0 }}
+              role="group"
+              aria-label={(sh.code ? sh.code + ": " : "") + sh.title}
+              aria-hidden={!open}
+              onClick={(e) => {
+                if (m.current.open) e.stopPropagation()
+              }}
+            >
+              <div className="ffl-in">
+                <div className="ffl-photo">
+                  <img src={sh.image} alt={sh.alt || sh.title} width={502} height={759} decoding="async" draggable={false} style={{ maxWidth: "none" }} />
+                </div>
+                <div className="ffl-cap">
+                  <span className="ffl-name">{sh.title}</span>
+                  {sh.code ? <span className="ffl-code">{sh.code}</span> : <span />}
+                  {sh.detail ? <span className="ffl-det">{sh.detail}</span> : null}
+                  {sh.hours && sh.hours.length ? (
+                    <ul className="ffl-hrs" aria-label={"Ώρες μαθημάτων: " + sh.title}>
+                      {sh.hours.map((h, j) => (
+                        <li key={j}>
+                          <b>{h.day} {h.time}</b>
+                          <span>{h.level}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          ))}
+          <div ref={coverRef} className="ffl-cover" style={{ left: SPINE * 100 + "%", transformOrigin: "0 50%" }}>
+            <div className="ffl-sheen" aria-hidden="true" />
+            <div ref={faceRef} className="ffl-face">
+              <div className="ffl-head">
+                <h1 className="ffl-title" style={{ margin: "0 0 .25em" }}>{title}</h1>
+                {subtitle ? <p>{subtitle}</p> : null}
+                {line ? <p>{line}</p> : null}
+              </div>
+              <div className="ffl-foot">
+                {footer ? <p>{footer}</p> : <span />}
+                {wordmark ? (
+                  <svg className="ffl-mark" viewBox="0 0 300 84" role="img" aria-label={wordmark}>
+                    <defs>
+                      {/* χρυσό υγρό χρώμιο */}
+                      <linearGradient id={uid + "c"} x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stopColor="#fff6dc" />
+                        <stop offset=".42" stopColor="#c7a15a" />
+                        <stop offset=".56" stopColor="#fff9e8" />
+                        <stop offset="1" stopColor="#9a7632" />
+                      </linearGradient>
+                      <filter id={uid + "f"} x="-8%" y="-30%" width="116%" height="160%" colorInterpolationFilters="sRGB">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.016 0.03" numOctaves="2" seed="4" result="n" />
+                        <feDisplacementMap in="SourceGraphic" in2="n" scale="24" xChannelSelector="R" yChannelSelector="G" result="d" />
+                        <feGaussianBlur in="d" stdDeviation="1.5" result="b" />
+                        <feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6" result="goo" />
+                        <feGaussianBlur in="goo" stdDeviation="1.6" result="h" />
+                        <feSpecularLighting in="h" surfaceScale="4" specularConstant="1.25" specularExponent="18" lightingColor="#ffffff" result="s">
+                          <feDistantLight ref={lightRef} azimuth="235" elevation="44" />
+                        </feSpecularLighting>
+                        <feComposite in="s" in2="goo" operator="in" result="sp" />
+                        <feComposite in="goo" in2="sp" operator="arithmetic" k1="0" k2="0.78" k3="0.7" k4="0" />
+                      </filter>
+                    </defs>
+                    <text
+                      x="150" y="60" textAnchor="middle" textLength="270" lengthAdjust="spacingAndGlyphs"
+                      fontFamily="'Arial Black','Helvetica Neue',Impact,system-ui,sans-serif" fontWeight="900" fontStyle="italic" fontSize="60"
+                      fill="none" stroke={"url(#" + uid + "c)"} strokeWidth="4.6" strokeLinejoin="round" filter={"url(#" + uid + "f)"}
+                    >
+                      {wordmark}
+                    </text>
+                  </svg>
+                ) : null}
+              </div>
+              <svg className="ffl-pclip" viewBox="0 0 24 94" width={pcH * (24 / 94)} height={pcH} style={{ top: -pcH * 0.13 }} aria-hidden="true">
+                <defs>
+                  <linearGradient ref={gradRef} id={uid + "p"} x1="0" y1="0" x2="1" y2="0" gradientTransform="rotate(18 .5 .5)">
+                    <stop offset="0" stopColor="#a39a86" />
+                    <stop offset=".3" stopColor="#fbf7ea" />
+                    <stop offset=".5" stopColor="#8d8571" />
+                    <stop offset=".72" stopColor="#f6f0df" />
+                    <stop offset="1" stopColor="#7c7462" />
+                  </linearGradient>
+                </defs>
+                <path d="M9 26V72a4.5 4.5 0 0 0 9 0V12a8 8 0 0 0-16 0V80a10 10 0 0 0 20 0V30" fill="none" stroke={"url(#" + uid + "p)"} strokeWidth="2.1" strokeLinecap="round" />
+              </svg>
+            </div>
+          </div>
+          <div className="ffl-spine" style={{ width: SPINE * 100 + "%" }} aria-hidden="true" />
+          <svg
+            ref={bclipRef}
+            className="ffl-bclip"
+            viewBox="0 0 120 64"
+            width={bcW}
+            height={bcW * (64 / 120)}
+            style={{ marginLeft: fw - bcW * (104 / 120), marginTop: fh * 0.415 - bcW * (32 / 120), transformOrigin: "80% 50%" }}
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id={uid + "w"} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#f6f1e2" />
+                <stop offset=".5" stopColor="#9a917c" />
+                <stop offset="1" stopColor="#e6dfcc" />
+              </linearGradient>
+              <linearGradient id={uid + "b"} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#2c3134" />
+                <stop offset=".35" stopColor="#0c0e0f" />
+                <stop offset="1" stopColor="#1b1f21" />
+              </linearGradient>
+              <linearGradient id={uid + "g"} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+                <stop offset=".5" stopColor="#ffffff" stopOpacity=".5" />
+                <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+              </linearGradient>
+              <clipPath id={uid + "k"}>
+                <path d="M76 5h30a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H76z" />
+              </clipPath>
+            </defs>
+            <path d="M80 15C60 19 46 27 31 23.5a9 9 0 1 0 0 17C46 37 60 45 80 49" fill="none" stroke={"url(#" + uid + "w)"} strokeWidth="2.6" strokeLinecap="round" />
+            <path d="M76 5h30a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H76z" fill={"url(#" + uid + "b)"} />
+            <g clipPath={"url(#" + uid + "k)"}>
+              <rect ref={glossRef} x="86" y="5" width="9" height="54" fill={"url(#" + uid + "g)"} />
+            </g>
+            <path d="M76 5v54" stroke="#3b4246" strokeWidth="1.4" />
+          </svg>
+        </div>
+      </div>
+      <button type="button" className="ffl-hint" style={{ bottom: L ? L.vp : 18, height: HINT_H }} aria-expanded={open} onClick={() => toggle()}>
+        <i aria-hidden="true" />
+        {open ? closeLabel : openLabel}
+      </button>
     </div>
   )
 }
 
-function SectionHeading({ eyebrow, title, description, centered = false }) {
-  return (
-    <div className={`tm-heading ${centered ? "tm-centered" : ""}`}>
-      {eyebrow && <span className="tm-eyebrow">{eyebrow}</span>}
-      <h2>{title}</h2>
-      {description && <p>{description}</p>}
-    </div>
-  )
-}
+/* ------------------------------------------------------------------ */
+/* Η σελίδα                                                            */
+/* ------------------------------------------------------------------ */
 
 export default function TmimataPage() {
   return (
-    <main className="tm-page">
-      <style jsx global>{`
-        .tm-page {
-          --tm-blue: #123c56;
-          --tm-cream: #f8f5ec;
-          --tm-red: #9e2638;
-          --tm-black: #17191b;
-          --tm-gold: #c7a15a;
-          background: var(--tm-cream);
-          color: var(--tm-black);
-          overflow: hidden;
-        }
-
-        .tm-page * {
-          box-sizing: border-box;
-        }
-
-        .tm-hero {
-          position: relative;
-          min-height: 480px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 100px 24px 80px;
-          background: var(--tm-blue);
-          color: var(--tm-cream);
-          text-align: center;
-          overflow: hidden;
-        }
-
-        .tm-hero::before,
-        .tm-hero::after {
-          content: "";
-          position: absolute;
-          width: 420px;
-          height: 420px;
-          border: 1px solid rgba(248, 245, 236, 0.13);
-          border-radius: 50%;
-          pointer-events: none;
-        }
-
-        .tm-hero::before {
-          top: -260px;
-          left: -100px;
-        }
-
-        .tm-hero::after {
-          bottom: -300px;
-          right: -100px;
-        }
-
-        .tm-hero-content {
-          position: relative;
-          z-index: 1;
-          max-width: 900px;
-        }
-
-        .tm-hero-label {
-          display: inline-flex;
-          align-items: center;
-          gap: 12px;
-          margin-bottom: 28px;
-          color: var(--tm-gold);
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 0.22em;
-          text-transform: uppercase;
-        }
-
-        .tm-hero-label::before,
-        .tm-hero-label::after {
-          content: "";
-          width: 30px;
-          height: 1px;
-          background: var(--tm-gold);
-        }
-
-        .tm-hero h1 {
-          margin: 0;
-          font-size: clamp(42px, 7vw, 88px);
-          line-height: 1.04;
-          font-weight: 800;
-          letter-spacing: -0.055em;
-        }
-
-        .tm-hero h1 span {
-          display: block;
-          color: var(--tm-gold);
-        }
-
-        .tm-hero p {
-          max-width: 580px;
-          margin: 28px auto 0;
-          color: rgba(248, 245, 236, 0.76);
-          font-size: 16px;
-          line-height: 1.9;
-        }
-
-        .tm-intro {
-          padding: 110px 24px;
-        }
-
-        .tm-container {
-          width: min(1120px, 100%);
-          margin: 0 auto;
-        }
-
-        .tm-intro-grid {
-          display: grid;
-          grid-template-columns: 0.8fr 1.2fr;
-          gap: 80px;
-          align-items: start;
-        }
-
-        .tm-side-label {
-          color: var(--tm-red);
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 0.2em;
-          text-transform: uppercase;
-        }
-
-        .tm-intro h2 {
-          max-width: 420px;
-          margin: 18px 0 0;
-          color: var(--tm-blue);
-          font-size: clamp(32px, 4vw, 52px);
-          line-height: 1.12;
-          letter-spacing: -0.045em;
-        }
-
-        .tm-intro-copy p {
-          margin: 0 0 20px;
-          color: rgba(23, 25, 27, 0.76);
-          font-size: 16px;
-          line-height: 1.95;
-        }
-
-        .tm-intro-copy p:last-child {
-          margin-bottom: 0;
-        }
-
-        .tm-gallery-section {
-          background: var(--tm-blue);
-          padding: 90px 0 0;
-          color: var(--tm-cream);
-        }
-
-        .tm-gallery-heading {
-          padding: 0 24px;
-          text-align: center;
-          margin-bottom: 35px;
-        }
-
-        .tm-gallery-heading span {
-          color: var(--tm-gold);
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 0.2em;
-          text-transform: uppercase;
-        }
-
-        .tm-gallery-heading h2 {
-          margin: 15px 0 0;
-          font-size: clamp(34px, 5vw, 58px);
-          letter-spacing: -0.045em;
-        }
-
-        .tm-gallery-heading p {
-          max-width: 600px;
-          margin: 16px auto 0;
-          color: rgba(248, 245, 236, 0.72);
-          font-size: 15px;
-          line-height: 1.8;
-        }
-
-        .tm-gallery-wrap {
-          width: 100%;
-        }
-
-        .tm-schedule {
-          padding: 110px 24px;
-        }
-
-        .tm-heading {
-          max-width: 680px;
-          margin-bottom: 52px;
-        }
-
-        .tm-heading.tm-centered {
-          margin-left: auto;
-          margin-right: auto;
-          text-align: center;
-        }
-
-        .tm-eyebrow {
-          display: inline-block;
-          color: var(--tm-red);
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 0.2em;
-          text-transform: uppercase;
-        }
-
-        .tm-heading h2 {
-          margin: 16px 0;
-          color: var(--tm-blue);
-          font-size: clamp(34px, 5vw, 58px);
-          line-height: 1.1;
-          letter-spacing: -0.05em;
-        }
-
-        .tm-heading p {
-          margin: 0;
-          color: rgba(23, 25, 27, 0.68);
-          font-size: 15px;
-          line-height: 1.8;
-        }
-
-        .tm-schedule-list {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 14px;
-        }
-
-        .tm-day {
-          padding: 28px;
-          border: 1px solid rgba(18, 60, 86, 0.12);
-          background: rgba(255, 255, 255, 0.46);
-          transition:
-            transform 0.35s ease,
-            border-color 0.35s ease,
-            background 0.35s ease;
-        }
-
-        .tm-day:hover {
-          transform: translateY(-4px);
-          border-color: var(--tm-gold);
-          background: #fffdf7;
-        }
-
-        .tm-day h3 {
-          margin: 0 0 22px;
-          color: var(--tm-blue);
-          font-size: 22px;
-          letter-spacing: -0.03em;
-        }
-
-        .tm-class {
-          display: grid;
-          grid-template-columns: 125px 1fr;
-          gap: 14px;
-          padding: 15px 0;
-          border-top: 1px solid rgba(18, 60, 86, 0.12);
-        }
-
-        .tm-class-time {
-          color: var(--tm-red);
-          font-size: 13px;
-          font-weight: 800;
-          white-space: nowrap;
-        }
-
-        .tm-class-name {
-          color: var(--tm-black);
-          font-size: 14px;
-          font-weight: 700;
-        }
-
-        .tm-class-level {
-          display: block;
-          margin-top: 5px;
-          color: rgba(23, 25, 27, 0.58);
-          font-size: 12px;
-          font-weight: 500;
-        }
-
-        .tm-invitation {
-          position: relative;
-          padding: 105px 24px;
-          background: var(--tm-blue);
-          color: var(--tm-cream);
-          text-align: center;
-          overflow: hidden;
-        }
-
-        .tm-invitation::before {
-          content: "";
-          position: absolute;
-          width: 500px;
-          height: 500px;
-          top: -350px;
-          left: 50%;
-          transform: translateX(-50%);
-          border: 1px solid rgba(248, 245, 236, 0.14);
-          border-radius: 50%;
-        }
-
-        .tm-invitation-content {
-          position: relative;
-          z-index: 1;
-          max-width: 760px;
-          margin: 0 auto;
-        }
-
-        .tm-invitation .tm-eyebrow {
-          color: var(--tm-gold);
-        }
-
-        .tm-invitation h2 {
-          margin: 18px 0;
-          font-size: clamp(34px, 5vw, 58px);
-          line-height: 1.1;
-          letter-spacing: -0.05em;
-        }
-
-        .tm-invitation p {
-          max-width: 600px;
-          margin: 0 auto;
-          color: rgba(248, 245, 236, 0.75);
-          font-size: 15px;
-          line-height: 1.9;
-        }
-
-        .tm-teachers {
-          padding: 110px 24px;
-        }
-
-        .tm-teacher-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 16px;
-        }
-
-        .tm-teacher {
-          position: relative;
-          min-height: 210px;
-          padding: 30px;
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-end;
-          background: var(--tm-blue);
-          color: var(--tm-cream);
-          overflow: hidden;
-          transition: transform 0.35s ease;
-        }
-
-        .tm-teacher:hover {
-          transform: translateY(-6px);
-        }
-
-        .tm-teacher::before {
-          content: "";
-          position: absolute;
-          width: 170px;
-          height: 170px;
-          top: -100px;
-          right: -50px;
-          border: 1px solid rgba(248, 245, 236, 0.22);
-          border-radius: 50%;
-          transition: transform 0.5s ease;
-        }
-
-        .tm-teacher:hover::before {
-          transform: scale(1.3);
-        }
-
-        .tm-teacher-role {
-          position: relative;
-          z-index: 1;
-          margin-bottom: 12px;
-          color: var(--tm-gold);
-          font-size: 11px;
-          font-weight: 700;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-        }
-
-        .tm-teacher h3 {
-          position: relative;
-          z-index: 1;
-          margin: 0;
-          font-size: clamp(20px, 2.2vw, 26px);
-          letter-spacing: -0.035em;
-        }
-
-        .tm-contact {
-          padding: 90px 24px;
-          background: #eee9dc;
-          text-align: center;
-        }
-
-        .tm-contact h2 {
-          margin: 15px 0;
-          color: var(--tm-blue);
-          font-size: clamp(32px, 5vw, 54px);
-          letter-spacing: -0.05em;
-        }
-
-        .tm-contact p {
-          max-width: 580px;
-          margin: 0 auto 28px;
-          color: rgba(23, 25, 27, 0.7);
-          font-size: 15px;
-          line-height: 1.8;
-        }
-
-        .tm-contact-button {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          min-height: 50px;
-          padding: 0 28px;
-          background: var(--tm-red);
-          color: white;
-          text-decoration: none;
-          font-size: 13px;
-          font-weight: 700;
-          letter-spacing: 0.04em;
-          transition:
-            background 0.25s ease,
-            transform 0.25s ease;
-        }
-
-        .tm-contact-button:hover {
-          background: var(--tm-blue);
-          transform: translateY(-3px);
-        }
-
-        .tm-reveal {
-          opacity: 0;
-          transform: translateY(28px);
-          transition:
-            opacity 0.8s ease,
-            transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-        }
-
-        .tm-reveal.tm-visible {
-          opacity: 1;
-          transform: translateY(0);
-        }
-
-        @media (max-width: 760px) {
-          .tm-hero {
-            min-height: 420px;
-            padding: 100px 20px 70px;
-          }
-
-          .tm-intro {
-            padding: 75px 22px;
-          }
-
-          .tm-intro-grid {
-            grid-template-columns: 1fr;
-            gap: 30px;
-          }
-
-          .tm-gallery-section {
-            padding-top: 70px;
-          }
-
-          .tm-schedule {
-            padding: 75px 22px;
-          }
-
-          .tm-schedule-list {
-            grid-template-columns: 1fr;
-          }
-
-          .tm-teachers {
-            padding: 75px 22px;
-          }
-
-          .tm-teacher-grid {
-            grid-template-columns: 1fr;
-          }
-
-          .tm-teacher {
-            min-height: 170px;
-          }
-
-          .tm-class {
-            grid-template-columns: 115px 1fr;
-            gap: 10px;
-          }
-
-          .tm-day {
-            padding: 23px;
-          }
-        }
-
-        @media (max-width: 380px) {
-          .tm-class {
-            grid-template-columns: 1fr;
-            gap: 6px;
-          }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .tm-reveal,
-          .tm-day,
-          .tm-teacher,
-          .tm-contact-button {
-            transition: none !important;
-          }
-        }
-      `}</style>
-
-      {/* HERO */}
-
-      <section className="tm-hero">
-        <div className="tm-hero-content">
-          <div className="tm-hero-label">
-            Τα τμήματά μας
-          </div>
-
-          <h1>
-            Η παράδοση μαθαίνεται.
-            <span>Χορεύεται.</span>
-          </h1>
-
-          <p>
-            Κάθε βήμα είναι μια ιστορία. Κάθε χορός ένας τρόπος
-            να κρατάμε ζωντανή την κρητική μας ταυτότητα.
-          </p>
-        </div>
-      </section>
-
-      {/* INTRODUCTION */}
-
-      <section className="tm-intro">
-        <div className="tm-container tm-intro-grid">
-          <Reveal>
-            <span className="tm-side-label">
-              Η φιλοσοφία μας
-            </span>
-
-            <h2>
-              Παράδοση που περνά από γενιά σε γενιά.
-            </h2>
-          </Reveal>
-
-          <Reveal className="tm-intro-copy" delay={120}>
-            <p>
-              Στην Ένωση Κρητών Κορινθίας «Ο Ψηλορείτης»,
-              ο χορός είναι κάτι περισσότερο από μια δραστηριότητα.
-              Είναι ένας τρόπος να γνωρίσουμε τις ρίζες μας,
-              να συναντηθούμε και να μοιραστούμε την αγάπη μας
-              για την Κρήτη.
-            </p>
-
-            <p>
-              Τα τμήματά μας απευθύνονται σε παιδιά και ενήλικες,
-              σε αρχάριους αλλά και σε όσους έχουν ήδη εμπειρία.
-              Με σεβασμό στην παράδοση και διάθεση για μάθηση,
-              κάθε μέλος βρίσκει τη θέση του στην ομάδα.
-            </p>
-
-            <p>
-              Η συμμετοχή είναι ανοιχτή σε όλους, ανεξάρτητα
-              από την καταγωγή τους. Αυτό που μας ενώνει είναι
-              η αγάπη για τον χορό, τη μουσική και τον πολιτισμό.
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* DEPARTMENTS GALLERY */}
-
-      <section className="tm-gallery-section">
-        <div className="tm-gallery-heading">
-          <span>Βρες το τμήμα σου</span>
-
-          <h2>Τα τμήματά μας</h2>
-
-          <p>
-            Ανακάλυψε τις δραστηριότητές μας και βρες το
-            τμήμα που σου ταιριάζει.
-          </p>
-        </div>
-
-        <div className="tm-gallery-wrap">
-          <ClothWorksGallery
-            works={departments}
-            links={[]}
-            cta={null}
-            autoPlay
-          />
-        </div>
-      </section>
-
-      {/* WEEKLY SCHEDULE */}
-
-      <section className="tm-schedule">
-        <div className="tm-container">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Εβδομαδιαίο πρόγραμμα"
-              title="Οι ώρες των μαθημάτων"
-              description="Δες το εβδομαδιαίο πρόγραμμα των χορευτικών μας τμημάτων."
-            />
-          </Reveal>
-
-          <div className="tm-schedule-list">
-            {schedule.map((day, i) => (
-              <Reveal key={day.day} delay={i * 70}>
-                <article className="tm-day">
-                  <h3>{day.day}</h3>
-
-                  {day.classes.map((item, index) => (
-                    <div
-                      className="tm-class"
-                      key={`${day.day}-${index}`}
-                    >
-                      <span className="tm-class-time">
-                        {item.time}
-                      </span>
-
-                      <div>
-                        <span className="tm-class-name">
-                          {item.name}
-                        </span>
-
-                        <span className="tm-class-level">
-                          {item.level}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* INVITATION */}
-
-      <section className="tm-invitation">
-        <Reveal className="tm-invitation-content">
-          <span className="tm-eyebrow">
-            Μια θέση για όλους
-          </span>
-
-          <h2>
-            Δεν χρειάζεται να είσαι Κρητικός για να αγαπήσεις
-            την Κρήτη.
-          </h2>
-
-          <p>
-            Τα μαθήματά μας είναι ανοιχτά σε όλους όσοι θέλουν
-            να γνωρίσουν την κρητική παράδοση. Είτε κάνεις
-            τα πρώτα σου βήματα είτε χορεύεις ήδη, θα βρεις
-            μια παρέα που μοιράζεται την ίδια αγάπη.
-          </p>
-        </Reveal>
-      </section>
-
-      {/* TEACHERS */}
-
-      <section className="tm-teachers">
-        <div className="tm-container">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Οι άνθρωποί μας"
-              title="Οι δάσκαλοί μας"
-              description="Με γνώση, εμπειρία και αγάπη για την παράδοση, οι δάσκαλοί μας μεταδίδουν τα βήματα και το πνεύμα του κρητικού χορού."
-              centered
-            />
-          </Reveal>
-
-          <div className="tm-teacher-grid">
-            {teachers.map((teacher, i) => (
-              <Reveal key={teacher.name} delay={i * 100}>
-                <article className="tm-teacher">
-                  <span className="tm-teacher-role">
-                    {teacher.role}
-                  </span>
-
-                  <h3>{teacher.name}</h3>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CONTACT */}
-
-      <section className="tm-contact">
-        <Reveal>
-          <span className="tm-eyebrow">
-            Έλα στην παρέα μας
-          </span>
-
-          <h2>Το επόμενο βήμα ξεκινά εδώ.</h2>
-
-          <p>
-            Επικοινώνησε μαζί μας για πληροφορίες σχετικά
-            με τα τμήματα, το πρόγραμμα και τη συμμετοχή σου
-            στις δραστηριότητες του συλλόγου.
-          </p>
-
-          <a
-            href="/epikoinonia"
-            className="tm-contact-button"
-          >
-            ΕΠΙΚΟΙΝΩΝΗΣΕ ΜΑΖΙ ΜΑΣ
-          </a>
-        </Reveal>
-      </section>
+    <main style={{ width: "100%" }}>
+      <FolderBook {...COVER} {...COLORS} sheets={SHEETS} />
     </main>
   )
 }

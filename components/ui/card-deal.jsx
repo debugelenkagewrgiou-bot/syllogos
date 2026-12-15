@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const SEG = 16;
 const HALF = SEG / 2;
@@ -108,11 +107,14 @@ export function CardDeal({
   curl = 100,
   headroom = 0.16,
   footroom = 0.12,
+  navOffset = 0, // ύψος navigation σε px
+  waitFor = null, // promise που πρέπει να λυθεί πριν εμφανιστεί (π.χ. γραμματοσειρές)
   children,
   className = "",
 }) {
   const section = useRef(null);
   const panel = useRef(null);
+  const [ready, setReady] = useState(false);
 
   const settings = useRef({
     columns,
@@ -121,6 +123,7 @@ export function CardDeal({
     curl,
     headroom,
     footroom,
+    navOffset,
   });
 
   useEffect(() => {
@@ -131,8 +134,44 @@ export function CardDeal({
       curl,
       headroom,
       footroom,
+      navOffset,
     };
   });
+
+  /* Περιμένει γραμματοσειρές και πρώτο layout, και μετά εμφανίζει ομαλά. */
+  useEffect(() => {
+    let cancelled = false;
+
+    const fonts = document.fonts;
+
+    const loaded = Promise.resolve(waitFor)
+      .then(() =>
+        fonts
+          ? Promise.all([
+              fonts.load("500 16px Inter", "Κρήτη"),
+              fonts.load("600 16px Inter", "Κρήτη"),
+              fonts.ready,
+            ])
+          : null
+      )
+      .catch(() => null);
+
+    const timeout = new Promise((res) => setTimeout(res, 2500)); // ασφάλεια
+
+    Promise.race([loaded, timeout]).then(() => {
+      if (cancelled) return;
+
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!cancelled) setReady(true);
+        })
+      );
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [waitFor]);
 
   useEffect(() => {
     const sec = section.current;
@@ -180,6 +219,7 @@ export function CardDeal({
         length,
         headroom,
         footroom,
+        navOffset,
       } = settings.current;
 
       const phone = W < 640;
@@ -188,7 +228,7 @@ export function CardDeal({
       const gap = phone ? 14 : Math.min(22, Math.max(12, W * 0.014));
 
       const availW = Math.min(W * 0.9, 1100);
-      const availH = H * (1 - headroom - footroom);
+      const availH = H * (1 - headroom - footroom) - navOffset;
 
       const w = phone
         ? Math.min(availW, 520)
@@ -205,6 +245,7 @@ export function CardDeal({
       overflow = Math.max(0, totalH - availH);
 
       const top =
+        navOffset +
         H * headroom +
         Math.max(0, (availH - totalH) / 2) -
         H / 2;
@@ -490,6 +531,7 @@ export function CardDeal({
     >
       <div
         ref={panel}
+        data-ready={ready ? "true" : "false"}
         className="sticky top-0 h-svh overflow-hidden"
         style={{
           "--tint": tint,
@@ -499,6 +541,8 @@ export function CardDeal({
           "--p": 0,
           "--form": 0,
           "--pan": 0,
+          opacity: ready ? 1 : 0,
+          transition: "opacity .7s ease",
         }}
       >
         {children}

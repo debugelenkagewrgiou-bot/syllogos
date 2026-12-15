@@ -1,7 +1,9 @@
-
 "use client";
 
 import { CardDeal } from "@/components/ui/card-deal";
+
+/* Ύψος του navigation σε px. Ρύθμισέ το αν χρειάζεται. */
+const NAV = 84;
 
 /* Παλέτα της Ένωσης Κρητών Κορινθίας «Ο Ψηλορείτης». */
 const settings = {
@@ -10,23 +12,34 @@ const settings = {
   curl: 100,
 };
 
-/* Γραμματοσειρά Inter με υποστήριξη ελληνικών. */
-if (
-  typeof document !== "undefined" &&
-  !document.getElementById("card-deal-fonts")
-) {
-  const style = document.createElement("style");
-  style.id = "card-deal-fonts";
-  style.textContent =
-    "@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=greek'); .psil-sans { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }";
-  document.head.appendChild(style);
-}
+/* Γραμματοσειρά Inter με υποστήριξη ελληνικών.
+   Το promise λύνεται όταν φορτώσει το stylesheet, ώστε το CardDeal
+   να περιμένει τη γραμματοσειρά πριν εμφανιστεί. */
+const fontsReady =
+  typeof document !== "undefined"
+    ? new Promise((resolve) => {
+        if (document.getElementById("psil-inter")) return resolve();
 
-/** Απαλή είσοδος περιεχομένου. */
+        const style = document.createElement("style");
+        style.textContent =
+          ".psil-sans { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }";
+        document.head.appendChild(style);
+
+        const link = document.createElement("link");
+        link.id = "psil-inter";
+        link.rel = "stylesheet";
+        link.href =
+          "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=greek";
+        link.onload = link.onerror = () => resolve();
+        document.head.appendChild(link);
+      })
+    : Promise.resolve();
+
+/** Απαλή είσοδος περιεχομένου. Περιμένει μέχρι να είναι έτοιμο το CardDeal. */
 function Rise({ children, delay = 0, className = "" }) {
   return (
     <div
-      className={className}
+      className={`rh-rise ${className}`}
       style={{
         animation: `rh-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) ${delay}s both`,
       }}
@@ -37,6 +50,10 @@ function Rise({ children, delay = 0, className = "" }) {
             opacity: 0;
             transform: translateY(28px);
           }
+        }
+
+        [data-ready="false"] .rh-rise {
+          animation-play-state: paused;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -101,6 +118,8 @@ function DemoContent(props = {}) {
         tint={v.tint}
         tintInk={v.tintInk}
         curl={Number(v.curl)}
+        navOffset={NAV}
+        waitFor={fontsReady}
       >
         {/* Υπόλευκο φόντο με διακριτικό μπλε και κόκκινο φως. */}
         <div className="absolute inset-0 bg-[#F8F5EC]" />
@@ -123,7 +142,10 @@ function DemoContent(props = {}) {
         />
 
         {/* Κεντρικός τίτλος. */}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-5 pb-[6svh] text-center">
+        <div
+          className="pointer-events-none absolute inset-0 flex items-center justify-center px-5 pb-[6svh] text-center"
+          style={{ paddingTop: NAV }}
+        >
           <Rise>
             <h2
               className="text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.035em] text-balance text-[#123C56]"
