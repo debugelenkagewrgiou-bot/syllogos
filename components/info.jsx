@@ -1,41 +1,33 @@
+
 "use client";
 
 import { CardDeal } from "@/components/ui/card-deal";
 
-/* Ύψος του navigation σε px. Ρύθμισέ το αν χρειάζεται. */
 const NAV = 84;
 
-/* Παλέτα της Ένωσης Κρητών Κορινθίας «Ο Ψηλορείτης». */
 const settings = {
   tint: "#123C56",
   tintInk: "#F8F5EC",
   curl: 100,
 };
 
-/* Γραμματοσειρά Inter με υποστήριξη ελληνικών.
-   Το promise λύνεται όταν φορτώσει το stylesheet, ώστε το CardDeal
-   να περιμένει τη γραμματοσειρά πριν εμφανιστεί. */
+/* Manrope – ίδια γραμματοσειρά με το hero */
 const fontsReady =
   typeof document !== "undefined"
     ? new Promise((resolve) => {
-        if (document.getElementById("psil-inter")) return resolve();
-
-        const style = document.createElement("style");
-        style.textContent =
-          ".psil-sans { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }";
-        document.head.appendChild(style);
+        if (document.getElementById("psil-manrope")) return resolve();
 
         const link = document.createElement("link");
-        link.id = "psil-inter";
+        link.id = "psil-manrope";
         link.rel = "stylesheet";
         link.href =
-          "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=greek";
+          "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap";
+
         link.onload = link.onerror = () => resolve();
         document.head.appendChild(link);
       })
     : Promise.resolve();
 
-/** Απαλή είσοδος περιεχομένου. Περιμένει μέχρι να είναι έτοιμο το CardDeal. */
 function Rise({ children, delay = 0, className = "" }) {
   return (
     <div
@@ -67,7 +59,6 @@ function Rise({ children, delay = 0, className = "" }) {
   );
 }
 
-/* Οι πραγματικές δραστηριότητες της Ένωσης. */
 const ITEMS = [
   {
     title: "Κρητικοί Χοροί",
@@ -92,13 +83,15 @@ const CARDS = ITEMS.map((c) => ({
   content: (
     <div className="h-full w-full bg-[var(--deal-bg,#123C56)] text-[var(--deal-ink,#F8F5EC)] [container-type:size]">
       <div className="flex h-full flex-col justify-between p-[6cqw]">
-        <span className="text-[8cqw] leading-none font-medium tracking-[-0.03em]">
+        <span className="text-[8cqw] leading-none font-extrabold tracking-[-0.055em]">
           {c.title}
         </span>
 
-        <span className="max-w-[75%] text-[3.8cqw] leading-[1.3] text-[var(--deal-mute,rgba(248,245,236,0.72))]">
+        <span className="max-w-[82%] text-[3.8cqw] leading-[1.4] font-medium text-[var(--deal-mute,rgba(248,245,236,0.72))]">
           {c.line}
         </span>
+
+        <span className="h-[3px] w-12 rounded-full bg-[#C7A15A]" />
       </div>
     </div>
   ),
@@ -112,6 +105,7 @@ function DemoContent(props = {}) {
       id="tmimata"
       lang="el"
       className="psil-sans bg-[#F8F5EC] text-[#123C56]"
+      style={{ fontFamily: "'Manrope', sans-serif" }}
     >
       <CardDeal
         cards={CARDS}
@@ -121,7 +115,6 @@ function DemoContent(props = {}) {
         navOffset={NAV}
         waitFor={fontsReady}
       >
-        {/* Υπόλευκο φόντο με διακριτικό μπλε και κόκκινο φως. */}
         <div className="absolute inset-0 bg-[#F8F5EC]" />
 
         <div
@@ -141,14 +134,13 @@ function DemoContent(props = {}) {
           }}
         />
 
-        {/* Κεντρικός τίτλος. */}
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center px-5 pb-[6svh] text-center"
           style={{ paddingTop: NAV }}
         >
           <Rise>
             <h2
-              className="text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] font-medium tracking-[-0.035em] text-balance text-[#123C56]"
+              className="text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] font-extrabold tracking-[-0.055em] text-balance text-[#123C56]"
               style={{
                 opacity: "clamp(0, 1 - (var(--p) - 0.01) * 11, 1)",
                 translate:
@@ -161,7 +153,7 @@ function DemoContent(props = {}) {
                 Η Κρήτη ζει μέσα από τις δράσεις μας.
               </span>
 
-              <span className="block text-[#9E2638]/75">
+              <span className="block font-semibold text-[#9E2638]/75">
                 Χορός, μουσική και παράδοση στην Κόρινθο.
               </span>
             </h2>
@@ -169,23 +161,22 @@ function DemoContent(props = {}) {
         </div>
       </CardDeal>
 
-      {/* Τελικό μήνυμα και κουμπί προς τα τμήματα. */}
       <section
         id="epikoinonia"
         className="flex min-h-[50svh] flex-col items-center justify-center bg-[#F8F5EC] px-5 py-20 text-center text-[#123C56]"
       >
         <Rise>
-          <p className="text-[clamp(2rem,4vw,2.75rem)] leading-[1.09] font-medium tracking-[-0.025em]">
+          <p className="text-[clamp(2rem,4vw,2.75rem)] leading-[1.09] font-extrabold tracking-[-0.045em]">
             Κρατάμε την παράδοση ζωντανή.
             {" "}
-            <span className="text-[#9E2638]/75">
+            <span className="font-semibold text-[#9E2638]/75">
               Με χορό, μουσική και πολιτισμό.
             </span>
           </p>
 
           <a
             href="/tmimata#tmimata"
-            className="mt-10 inline-flex items-center justify-center rounded-full border border-[#C7A15A] px-8 py-4 text-sm font-medium text-[#b44949] transition-all duration-300 hover:bg-[#37617a] hover:text-[#F8F5EC]"
+            className="mt-10 inline-flex items-center justify-center rounded-full border border-[#C7A15A] px-8 py-4 text-sm font-bold text-[#123C56] transition-all duration-300 hover:bg-[#123C56] hover:text-[#F8F5EC]"
           >
             Γνώρισε τα τμήματά μας
           </a>
@@ -195,7 +186,6 @@ function DemoContent(props = {}) {
   );
 }
 
-/** Το demo στην παλέτα του site. */
 export default function Demo(props = {}) {
   return (
     <div

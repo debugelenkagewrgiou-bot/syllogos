@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -7,11 +8,16 @@ import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 
-/* Το ease δημιουργείται ΜΙΑ φορά, στο επίπεδο του module (όχι σε κάθε mount)
-   και δεν αγγίζει τα global defaults του gsap, ώστε να μην επηρεάζει άλλα animations της σελίδας. */
+/* Manrope */
+const FONT_URL =
+  "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap";
+
+/* Το ease δημιουργείται μία φορά, χωρίς αλλαγή των global defaults του GSAP. */
 let EASE = "power2.out";
+
 if (typeof window !== "undefined") {
   gsap.registerPlugin(CustomEase);
+
   try {
     EASE = CustomEase.create("sgnMain", "0.65, 0.01, 0.05, 0.99");
   } catch {
@@ -19,10 +25,13 @@ if (typeof window !== "undefined") {
   }
 }
 
-/* Το λογότυπο: βάλε το αρχείο στο /public/images/logo.png (ή αλλάξε το src) και βάλε τις ΠΡΑΓΜΑΤΙΚΕΣ
-   διαστάσεις του σε pixel στα width/height. Έτσι ο browser κρατά την ακριβή θέση του πριν φορτώσει
-   και δεν εμφανίζεται ποτέ τεράστιο. Το ύψος που φαίνεται ορίζεται από το LOGO_HEIGHT. */
-const LOGO = { src: "/images/logo/logo.jpeg", width: 240, height: 240 };
+/* Logo */
+const LOGO = {
+  src: "/images/logo/logo.jpeg",
+  width: 240,
+  height: 240,
+};
+
 const LOGO_HEIGHT = 28;
 
 const LINKS = [
@@ -35,24 +44,35 @@ const LINKS = [
 
 export function Component() {
   const router = useRouter();
+
   const containerRef = useRef(null);
   const tlRef = useRef(null);
   const openRef = useRef(false);
   const prefetchedRef = useRef(false);
+
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  /* Hover στα σχήματα του φόντου (ίδιο με πριν, με ρητά duration/ease ώστε να μη χρειάζονται global defaults). */
+  /* Hover animations στα σχήματα του φόντου. */
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return;
 
     const ctx = gsap.context(() => {
-      const menuItems = root.querySelectorAll(".menu-list-item[data-shape]");
-      const shapesContainer = root.querySelector(".ambient-background-shapes");
+      const menuItems = root.querySelectorAll(
+        ".menu-list-item[data-shape]"
+      );
+
+      const shapesContainer = root.querySelector(
+        ".ambient-background-shapes"
+      );
 
       menuItems.forEach((item) => {
         const shapeIndex = item.getAttribute("data-shape");
-        const shape = shapesContainer?.querySelector(`.bg-shape-${shapeIndex}`);
+
+        const shape = shapesContainer?.querySelector(
+          `.bg-shape-${shapeIndex}`
+        );
+
         if (!shape) return;
 
         const shapeEls = shape.querySelectorAll(".shape-element");
@@ -61,11 +81,16 @@ export function Component() {
           shapesContainer
             ?.querySelectorAll(".bg-shape")
             .forEach((s) => s.classList.remove("active"));
+
           shape.classList.add("active");
 
           gsap.fromTo(
             shapeEls,
-            { scale: 0.5, opacity: 0, rotation: -10 },
+            {
+              scale: 0.5,
+              opacity: 0,
+              rotation: -10,
+            },
             {
               scale: 1,
               opacity: 1,
@@ -101,101 +126,146 @@ export function Component() {
 
     return () => {
       ctx.revert();
+
       root
         .querySelectorAll(".menu-list-item[data-shape]")
         .forEach((item) => item._cleanup?.());
     };
   }, []);
 
-  /* Το animation του μενού τρέχει ΑΜΕΣΩΣ από το κλικ, χωρίς να περιμένει re-render του React και χωρίς
-     ctx.revert() σε κάθε αλλαγή (αυτό ξανάφερνε τα πάντα στην αρχική κατάσταση στη μέση του κλεισίματος
-     και το έκανε να "κολλάει"). Το προηγούμενο timeline σκοτώνεται καθαρά, οπότε τα γρήγορα κλικ δεν μπλέκουν. */
-  const playMenu = useCallback((open, instant = false) => {
-    const root = containerRef.current;
-    if (!root) return;
+  /* Animation ανοίγματος και κλεισίματος του μενού. */
+  const playMenu = useCallback(
+    (open, instant = false) => {
+      const root = containerRef.current;
+      if (!root) return;
 
-    const navWrap = root.querySelector(".nav-overlay-wrapper");
-    const menu = root.querySelector(".menu-content");
-    const overlay = root.querySelector(".overlay");
-    const bgPanels = root.querySelectorAll(".backdrop-layer");
-    const menuLinks = root.querySelectorAll(".nav-link");
-    const fadeTargets = root.querySelectorAll("[data-menu-fade]");
-    const menuButton = root.querySelector(".nav-close-btn");
-    const menuButtonTexts = menuButton?.querySelectorAll("p");
-    const menuButtonIcon = menuButton?.querySelector(".menu-button-icon");
+      const navWrap = root.querySelector(".nav-overlay-wrapper");
+      const menu = root.querySelector(".menu-content");
+      const overlay = root.querySelector(".overlay");
+      const bgPanels = root.querySelectorAll(".backdrop-layer");
+      const menuLinks = root.querySelectorAll(".nav-link");
+      const fadeTargets = root.querySelectorAll("[data-menu-fade]");
+      const menuButton = root.querySelector(".nav-close-btn");
+      const menuButtonTexts = menuButton?.querySelectorAll("p");
+      const menuButtonIcon = menuButton?.querySelector(
+        ".menu-button-icon"
+      );
 
-    tlRef.current?.kill();
+      tlRef.current?.kill();
 
-    // Κλείσιμο χωρίς animation (όταν πατιέται σύνδεσμος και αλλάζει η σελίδα): δεν παλεύει με το φόρτωμα της νέας σελίδας.
-    if (!open && instant) {
-      navWrap?.setAttribute("data-nav", "closed");
-      gsap.set(overlay, { autoAlpha: 0 });
-      gsap.set(menu, { xPercent: 120 });
-      gsap.set(menuButtonTexts, { yPercent: 0 });
-      gsap.set(menuButtonIcon, { rotate: 0 });
-      gsap.set(navWrap, { display: "none" });
-      return;
-    }
+      /* Άμεσο κλείσιμο κατά την πλοήγηση. */
+      if (!open && instant) {
+        navWrap?.setAttribute("data-nav", "closed");
 
-    const tl = gsap.timeline({ defaults: { ease: EASE, duration: 0.7 } });
-    tlRef.current = tl;
+        gsap.set(overlay, { autoAlpha: 0 });
+        gsap.set(menu, { xPercent: 120 });
+        gsap.set(menuButtonTexts, { yPercent: 0 });
+        gsap.set(menuButtonIcon, { rotate: 0 });
+        gsap.set(navWrap, { display: "none" });
 
-    if (open) {
-      navWrap?.setAttribute("data-nav", "open");
-
-      tl.set(navWrap, { display: "block" })
-        .set(menu, { xPercent: 0 }, "<")
-        .fromTo(menuButtonTexts, { yPercent: 0 }, { yPercent: -100, stagger: 0.2 })
-        .fromTo(menuButtonIcon, { rotate: 0 }, { rotate: 315 }, "<")
-        .fromTo(overlay, { autoAlpha: 0 }, { autoAlpha: 1 }, "<")
-        .fromTo(
-          bgPanels,
-          { xPercent: 101 },
-          { xPercent: 0, stagger: 0.12, duration: 0.575 },
-          "<"
-        )
-        .fromTo(
-          menuLinks,
-          { yPercent: 140, rotate: 10 },
-          { yPercent: 0, rotate: 0, stagger: 0.05 },
-          "<+=0.35"
-        );
-
-      if (fadeTargets.length) {
-        tl.fromTo(
-          fadeTargets,
-          { autoAlpha: 0, yPercent: 50 },
-          { autoAlpha: 1, yPercent: 0, stagger: 0.04, clearProps: "all" },
-          "<+=0.2"
-        );
+        return;
       }
 
-      // Προφόρτωση των σελίδων μια φορά, όταν ο browser είναι αδρανής: το κλικ σε σύνδεσμο γίνεται άμεσο.
-      if (!prefetchedRef.current) {
-        prefetchedRef.current = true;
-        const warm = () => LINKS.forEach((l) => router.prefetch(l.href));
-        if (typeof window.requestIdleCallback === "function") {
-          window.requestIdleCallback(warm, { timeout: 1500 });
-        } else {
-          setTimeout(warm, 300);
+      const tl = gsap.timeline({
+        defaults: {
+          ease: EASE,
+          duration: 0.7,
+        },
+      });
+
+      tlRef.current = tl;
+
+      if (open) {
+        navWrap?.setAttribute("data-nav", "open");
+
+        tl.set(navWrap, { display: "block" })
+          .set(menu, { xPercent: 0 }, "<")
+          .fromTo(
+            menuButtonTexts,
+            { yPercent: 0 },
+            { yPercent: -100, stagger: 0.2 }
+          )
+          .fromTo(
+            menuButtonIcon,
+            { rotate: 0 },
+            { rotate: 315 },
+            "<"
+          )
+          .fromTo(
+            overlay,
+            { autoAlpha: 0 },
+            { autoAlpha: 1 },
+            "<"
+          )
+          .fromTo(
+            bgPanels,
+            { xPercent: 101 },
+            {
+              xPercent: 0,
+              stagger: 0.12,
+              duration: 0.575,
+            },
+            "<"
+          )
+          .fromTo(
+            menuLinks,
+            { yPercent: 140, rotate: 10 },
+            {
+              yPercent: 0,
+              rotate: 0,
+              stagger: 0.05,
+            },
+            "<+=0.35"
+          );
+
+        if (fadeTargets.length) {
+          tl.fromTo(
+            fadeTargets,
+            { autoAlpha: 0, yPercent: 50 },
+            {
+              autoAlpha: 1,
+              yPercent: 0,
+              stagger: 0.04,
+              clearProps: "all",
+            },
+            "<+=0.2"
+          );
         }
-      }
-    } else {
-      navWrap?.setAttribute("data-nav", "closed");
 
-      tl.to(overlay, { autoAlpha: 0 })
-        .to(menu, { xPercent: 120 }, "<")
-        .to(menuButtonTexts, { yPercent: 0 }, "<")
-        .to(menuButtonIcon, { rotate: 0 }, "<")
-        .set(navWrap, { display: "none" });
-    }
-  }, [router]);
+        /* Προφόρτωση σελίδων μία φορά. */
+        if (!prefetchedRef.current) {
+          prefetchedRef.current = true;
+
+          const warm = () => {
+            LINKS.forEach((link) => router.prefetch(link.href));
+          };
+
+          if (typeof window.requestIdleCallback === "function") {
+            window.requestIdleCallback(warm, { timeout: 1500 });
+          } else {
+            setTimeout(warm, 300);
+          }
+        }
+      } else {
+        navWrap?.setAttribute("data-nav", "closed");
+
+        tl.to(overlay, { autoAlpha: 0 })
+          .to(menu, { xPercent: 120 }, "<")
+          .to(menuButtonTexts, { yPercent: 0 }, "<")
+          .to(menuButtonIcon, { rotate: 0 }, "<")
+          .set(navWrap, { display: "none" });
+      }
+    },
+    [router]
+  );
 
   const setMenu = useCallback(
     (open, instant = false) => {
       if (openRef.current === open && !instant) return;
+
       openRef.current = open;
       setIsMenuOpen(open);
+
       playMenu(open, instant);
     },
     [playMenu]
@@ -205,24 +275,72 @@ export function Component() {
   const closeMenu = () => setMenu(false);
   const closeForNavigation = () => setMenu(false, true);
 
+  /* Κλείσιμο με Escape. */
   useEffect(() => {
     const handleEsc = (e) => {
-      if (e.key === "Escape" && openRef.current) setMenu(false);
+      if (e.key === "Escape" && openRef.current) {
+        setMenu(false);
+      }
     };
+
     window.addEventListener("keydown", handleEsc);
-    return () => window.removeEventListener("keydown", handleEsc);
+
+    return () => {
+      window.removeEventListener("keydown", handleEsc);
+    };
   }, [setMenu]);
 
-  useEffect(() => () => tlRef.current?.kill(), []);
+  useEffect(() => {
+    return () => tlRef.current?.kill();
+  }, []);
 
   return (
-    <div ref={containerRef} className="sgn" lang="el">
+    <div
+      ref={containerRef}
+      className="sgn"
+      lang="el"
+      style={{ fontFamily: '"Manrope", sans-serif' }}
+    >
+      <link rel="stylesheet" href={FONT_URL} />
+
+      <style jsx global>{`
+        .sgn,
+        .sgn * {
+          font-family: "Manrope", sans-serif;
+        }
+
+        .sgn .nav-link-text {
+          font-family: "Manrope", sans-serif;
+          font-weight: 800;
+          letter-spacing: -0.045em;
+        }
+
+        .sgn .p-large {
+          font-family: "Manrope", sans-serif;
+          font-weight: 700;
+          letter-spacing: -0.025em;
+        }
+
+        .sgn .nav-logo-row {
+          display: flex;
+          align-items: center;
+        }
+
+        .sgn .nav-logo-img {
+          display: block;
+          object-fit: contain;
+        }
+      `}</style>
+
       <div className="site-header-wrapper">
         <header className="header">
           <div className="nav-container is--full">
             <nav className="nav-row">
-              <Link href="/" aria-label="Αρχική" className="nav-logo-row">
-                {/* priority: φορτώνει πρώτο. Τα width/height + το σταθερό ύψος κρατούν τη θέση, χωρίς άλμα. */}
+              <Link
+                href="/"
+                aria-label="Αρχική"
+                className="nav-logo-row"
+              >
                 <Image
                   src={LOGO.src}
                   alt=""
@@ -231,7 +349,10 @@ export function Component() {
                   priority
                   sizes="64px"
                   className="nav-logo-img"
-                  style={{ height: LOGO_HEIGHT, width: "auto" }}
+                  style={{
+                    height: LOGO_HEIGHT,
+                    width: "auto",
+                  }}
                 />
               </Link>
 
@@ -241,7 +362,11 @@ export function Component() {
                   className="nav-close-btn"
                   onClick={toggleMenu}
                   aria-expanded={isMenuOpen}
-                  aria-label={isMenuOpen ? "Κλείσιμο μενού" : "Άνοιγμα μενού"}
+                  aria-label={
+                    isMenuOpen
+                      ? "Κλείσιμο μενού"
+                      : "Άνοιγμα μενού"
+                  }
                 >
                   <div className="menu-button-text">
                     <p className="p-large">Μενού</p>
@@ -256,8 +381,14 @@ export function Component() {
                       className="menu-button-icon"
                       aria-hidden="true"
                     >
-                      <path d="M7.33333 16L7.33333 0L8.66667 0L8.66667 16Z" fill="currentColor" />
-                      <path d="M16 8.66667L0 8.66667L0 7.33333L16 7.33333Z" fill="currentColor" />
+                      <path
+                        d="M7.33333 16L7.33333 0L8.66667 0L8.66667 16Z"
+                        fill="currentColor"
+                      />
+                      <path
+                        d="M16 8.66667L0 8.66667L0 7.33333L16 7.33333Z"
+                        fill="currentColor"
+                      />
                     </svg>
                   </div>
                 </button>
@@ -268,29 +399,81 @@ export function Component() {
       </div>
 
       <section className="fullscreen-menu-container">
-        <div data-nav="closed" className="nav-overlay-wrapper">
+        <div
+          data-nav="closed"
+          className="nav-overlay-wrapper"
+        >
           <div className="overlay" onClick={closeMenu} />
 
-          <nav className="menu-content" aria-label="Κεντρικό μενού">
+          <nav
+            className="menu-content"
+            aria-label="Κεντρικό μενού"
+          >
             <div className="menu-bg">
               <div className="backdrop-layer first" />
               <div className="backdrop-layer second" />
               <div className="backdrop-layer" />
 
               <div className="ambient-background-shapes">
-                <svg className="bg-shape bg-shape-1" viewBox="0 0 400 400" fill="none">
-                  <circle className="shape-element" cx="80" cy="120" r="40" fill="rgba(199,161,90,0.2)" />
-                  <circle className="shape-element" cx="300" cy="80" r="60" fill="rgba(248,245,236,0.12)" />
-                  <circle className="shape-element" cx="200" cy="300" r="80" fill="rgba(158,38,56,0.15)" />
-                  <circle className="shape-element" cx="350" cy="280" r="30" fill="rgba(199,161,90,0.2)" />
+                <svg
+                  className="bg-shape bg-shape-1"
+                  viewBox="0 0 400 400"
+                  fill="none"
+                >
+                  <circle
+                    className="shape-element"
+                    cx="80"
+                    cy="120"
+                    r="40"
+                    fill="rgba(199,161,90,0.2)"
+                  />
+                  <circle
+                    className="shape-element"
+                    cx="300"
+                    cy="80"
+                    r="60"
+                    fill="rgba(248,245,236,0.12)"
+                  />
+                  <circle
+                    className="shape-element"
+                    cx="200"
+                    cy="300"
+                    r="80"
+                    fill="rgba(158,38,56,0.15)"
+                  />
+                  <circle
+                    className="shape-element"
+                    cx="350"
+                    cy="280"
+                    r="30"
+                    fill="rgba(199,161,90,0.2)"
+                  />
                 </svg>
 
-                <svg className="bg-shape bg-shape-2" viewBox="0 0 400 400" fill="none">
-                  <path className="shape-element" d="M0 200 Q100 100, 200 200 T400 200" stroke="rgba(199,161,90,0.25)" strokeWidth="60" />
-                  <path className="shape-element" d="M0 280 Q100 180, 200 280 T400 280" stroke="rgba(248,245,236,0.15)" strokeWidth="40" />
+                <svg
+                  className="bg-shape bg-shape-2"
+                  viewBox="0 0 400 400"
+                  fill="none"
+                >
+                  <path
+                    className="shape-element"
+                    d="M0 200 Q100 100, 200 200 T400 200"
+                    stroke="rgba(199,161,90,0.25)"
+                    strokeWidth="60"
+                  />
+                  <path
+                    className="shape-element"
+                    d="M0 280 Q100 180, 200 280 T400 280"
+                    stroke="rgba(248,245,236,0.15)"
+                    strokeWidth="40"
+                  />
                 </svg>
 
-                <svg className="bg-shape bg-shape-3" viewBox="0 0 400 400" fill="none">
+                <svg
+                  className="bg-shape bg-shape-3"
+                  viewBox="0 0 400 400"
+                  fill="none"
+                >
                   {Array.from({ length: 16 }).map((_, i) => (
                     <circle
                       key={i}
@@ -303,15 +486,55 @@ export function Component() {
                   ))}
                 </svg>
 
-                <svg className="bg-shape bg-shape-4" viewBox="0 0 400 400" fill="none">
-                  <path className="shape-element" d="M100 100 Q150 50,200 100 Q250 150,200 200 Q150 250,100 200 Q50 150,100 100" fill="rgba(158,38,56,0.2)" />
-                  <path className="shape-element" d="M250 200 Q300 150,350 200 Q400 250,350 300 Q300 350,250 300 Q200 250,250 200" fill="rgba(199,161,90,0.15)" />
+                <svg
+                  className="bg-shape bg-shape-4"
+                  viewBox="0 0 400 400"
+                  fill="none"
+                >
+                  <path
+                    className="shape-element"
+                    d="M100 100 Q150 50,200 100 Q250 150,200 200 Q150 250,100 200 Q50 150,100 100"
+                    fill="rgba(158,38,56,0.2)"
+                  />
+                  <path
+                    className="shape-element"
+                    d="M250 200 Q300 150,350 200 Q400 250,350 300 Q300 350,250 300 Q200 250,250 200"
+                    fill="rgba(199,161,90,0.15)"
+                  />
                 </svg>
 
-                <svg className="bg-shape bg-shape-5" viewBox="0 0 400 400" fill="none">
-                  <line className="shape-element" x1="0" y1="100" x2="300" y2="400" stroke="rgba(199,161,90,0.2)" strokeWidth="30" />
-                  <line className="shape-element" x1="100" y1="0" x2="400" y2="300" stroke="rgba(248,245,236,0.15)" strokeWidth="25" />
-                  <line className="shape-element" x1="200" y1="0" x2="400" y2="200" stroke="rgba(158,38,56,0.15)" strokeWidth="20" />
+                <svg
+                  className="bg-shape bg-shape-5"
+                  viewBox="0 0 400 400"
+                  fill="none"
+                >
+                  <line
+                    className="shape-element"
+                    x1="0"
+                    y1="100"
+                    x2="300"
+                    y2="400"
+                    stroke="rgba(199,161,90,0.2)"
+                    strokeWidth="30"
+                  />
+                  <line
+                    className="shape-element"
+                    x1="100"
+                    y1="0"
+                    x2="400"
+                    y2="300"
+                    stroke="rgba(248,245,236,0.15)"
+                    strokeWidth="25"
+                  />
+                  <line
+                    className="shape-element"
+                    x1="200"
+                    y1="0"
+                    x2="400"
+                    y2="200"
+                    stroke="rgba(158,38,56,0.15)"
+                    strokeWidth="20"
+                  />
                 </svg>
               </div>
             </div>
@@ -319,14 +542,25 @@ export function Component() {
             <div className="menu-content-wrapper">
               <ul className="menu-list">
                 {LINKS.map((link, i) => (
-                  <li key={link.label} className="menu-list-item" data-shape={i + 1}>
-                    <Link href={link.href} className="nav-link" onClick={closeForNavigation}>
+                  <li
+                    key={link.label}
+                    className="menu-list-item"
+                    data-shape={i + 1}
+                  >
+                    <Link
+                      href={link.href}
+                      className="nav-link"
+                      onClick={closeForNavigation}
+                    >
                       <p
                         className="nav-link-text"
-                        {...(i === 3 ? { "data-menu-fade": "" } : {})}
+                        {...(i === 3
+                          ? { "data-menu-fade": "" }
+                          : {})}
                       >
                         {link.label}
                       </p>
+
                       <div className="nav-link-hover-bg" />
                     </Link>
                   </li>

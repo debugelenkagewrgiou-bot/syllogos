@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 const STRIPS = 7
 
 const FONT_HREF =
-  'https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@800&family=Inter:wght@400;500;600&display=swap&subset=greek'
+  'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap&subset=greek'
 
 const DEFAULT_CARDS = [
   {
@@ -42,13 +42,21 @@ const CSS = `
   overflow: hidden;
   container-type: size;
   background: var(--wch-field);
-  color: #17131F;
-  font-family: Inter, sans-serif;
+  color: var(--wch-type);
+  font-family: 'Manrope', sans-serif;
   isolation: isolate;
 }
 
-.wch-root * { box-sizing: border-box; }
-.wch-root img { max-width: none; display: block; }
+.wch-root *,
+.wch-root *::before,
+.wch-root *::after {
+  box-sizing: border-box;
+}
+
+.wch-root img {
+  max-width: none;
+  display: block;
+}
 
 .wch-top {
   position: absolute;
@@ -76,7 +84,9 @@ const CSS = `
   transition: opacity .2s ease;
 }
 
-.wch-top a:hover { opacity: 1; }
+.wch-top a:hover {
+  opacity: 1;
+}
 
 .wch-mark {
   position: absolute;
@@ -97,8 +107,9 @@ const CSS = `
 }
 
 .wch-line text {
-  font-family: 'Fira Sans Extra Condensed', sans-serif;
+  font-family: 'Manrope', sans-serif;
   font-weight: 800;
+  letter-spacing: -0.07em;
   fill: var(--wch-type);
 }
 
@@ -107,7 +118,9 @@ const CSS = `
   animation-delay: var(--d,0s);
 }
 
-.wch-narrow { display: none; }
+.wch-narrow {
+  display: none;
+}
 
 .wch-stage {
   position: absolute;
@@ -145,7 +158,9 @@ const CSS = `
     rotateY(calc(var(--wch-px) * 9deg));
 }
 
-.wch-shadows .wch-fan { transform: rotateX(18deg); }
+.wch-shadows .wch-fan {
+  transform: rotateX(18deg);
+}
 
 .wch-slot {
   position: absolute;
@@ -164,7 +179,9 @@ const CSS = `
   animation-delay: var(--d,0s);
 }
 
-.wch-shadows .wch-ghost { animation-name: wch-fly-s; }
+.wch-shadows .wch-ghost {
+  animation-name: wch-fly-s;
+}
 
 .wch-bob {
   position: absolute;
@@ -207,18 +224,23 @@ const CSS = `
   overflow: hidden;
 }
 
-.wch-shadows .wch-face { background: #123C56; }
-.wch-shadows .wch-face > * { display: none; }
+.wch-shadows .wch-face {
+  background: #123C56;
+}
+
+.wch-shadows .wch-face > * {
+  display: none;
+}
 
 .wch-name {
   position: absolute;
   left: 9%;
   top: 7%;
   right: 9%;
-  font-weight: 600;
+  font-weight: 700;
   font-size: calc(var(--wch-cw) * .105);
   line-height: 1.02;
-  letter-spacing: -.02em;
+  letter-spacing: -.04em;
 }
 
 .wch-rule {
@@ -242,7 +264,7 @@ const CSS = `
 
 .wch-role b {
   display: block;
-  font-weight: 500;
+  font-weight: 600;
   color: #ffffff;
 }
 
@@ -260,15 +282,6 @@ const CSS = `
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.wch-idx {
-  position: absolute;
-  left: 9%;
-  bottom: 6%;
-  font-size: calc(var(--wch-cw) * .045);
-  color: rgba(243,241,238,.55);
-  font-variant-numeric: tabular-nums;
 }
 
 .wch-foot {
@@ -289,6 +302,7 @@ const CSS = `
   font-size: clamp(11px,1.55cqh,13px);
   line-height: 1.6;
   color: var(--wch-type);
+  font-weight: 500;
 }
 
 .wch-cta {
@@ -300,7 +314,7 @@ const CSS = `
   background: #9E2638;
   color: #ffffff;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
   transition: transform .25s;
   white-space: nowrap;
@@ -317,8 +331,13 @@ const CSS = `
   transition: transform .25s;
 }
 
-.wch-cta:hover { transform: translateY(-2px); }
-.wch-cta:hover i { transform: rotate(-45deg); }
+.wch-cta:hover {
+  transform: translateY(-2px);
+}
+
+.wch-cta:hover i {
+  transform: rotate(-45deg);
+}
 
 .wch-in {
   animation: wch-rise .9s cubic-bezier(.2,.7,.2,1) both;
@@ -331,7 +350,9 @@ const CSS = `
     transform: translateY(34%) scaleY(1.18);
     clip-path: inset(100% 0 0 0);
   }
-  60% { opacity: 1; }
+  60% {
+    opacity: 1;
+  }
   100% {
     opacity: 1;
     transform: none;
@@ -345,8 +366,15 @@ const CSS = `
     transform: translate3d(0,60%,-500px) rotateZ(-30deg);
     filter: blur(10px);
   }
-  45% { opacity: .35; filter: blur(6px); }
-  100% { opacity: 1; transform: none; filter: none; }
+  45% {
+    opacity: .35;
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
 
 @keyframes wch-fly-s {
@@ -354,22 +382,40 @@ const CSS = `
     opacity: 0;
     transform: translate3d(0,60%,-500px) rotateZ(-30deg);
   }
-  100% { opacity: 1; transform: none; }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes wch-bob {
-  0%,100% { transform: translate3d(0,0,0) rotateZ(0); }
-  50% { transform: translate3d(0,-2.2%,18px) rotateZ(.8deg); }
+  0%,100% {
+    transform: translate3d(0,0,0) rotateZ(0);
+  }
+  50% {
+    transform: translate3d(0,-2.2%,18px) rotateZ(.8deg);
+  }
 }
 
 @keyframes wch-rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @container (max-aspect-ratio:1/1) {
-  .wch-wide { display: none; }
-  .wch-narrow { display: block; }
+  .wch-wide {
+    display: none;
+  }
+
+  .wch-narrow {
+    display: block;
+  }
 
   .wch-stage {
     --wch-cw: min(28cqw,24cqh);
@@ -379,7 +425,9 @@ const CSS = `
 }
 
 @container (max-width:640px) {
-  .wch-note { display: none; }
+  .wch-note {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion:reduce) {
@@ -392,7 +440,7 @@ const CSS = `
 }
 `
 
-function Card({ c, i, total }) {
+function Card({ c, i }) {
   const sw = 'calc(var(--wch-cw) / ' + STRIPS + ')'
   const pose = POSE[i % POSE.length]
 
@@ -433,11 +481,6 @@ function Card({ c, i, total }) {
                 draggable="false"
                 decoding="async"
               />
-            </div>
-
-            <div className="wch-idx">
-              {String(i + 1).padStart(2, '0')} /{' '}
-              {String(total).padStart(2, '0')}
             </div>
           </div>
         </div>
@@ -483,7 +526,7 @@ function Fan({ cards, delay }) {
                 className="wch-bob"
                 style={{ '--b': -i * 2.1 + 's' }}
               >
-                <Card c={c} i={i} total={cards.length} />
+                <Card c={c} i={i} />
               </div>
             </div>
           </div>
@@ -493,10 +536,14 @@ function Fan({ cards, delay }) {
   )
 }
 
+// Ασφαλές Line: δεν σπάει αν λείπει ή είναι κενό το text.
 function Line({ text, d }) {
+  const safeText = String(text ?? '')
   const fs = 200
-  const w = Math.round(text.length * fs * 0.52)
+  const w = Math.max(1, Math.round(safeText.length * fs * 0.52))
   const h = Math.round(fs * 0.72)
+
+  if (!safeText.trim()) return null
 
   return (
     <svg
@@ -513,15 +560,15 @@ function Line({ text, d }) {
         textLength={w}
         lengthAdjust="spacingAndGlyphs"
       >
-        {text}
+        {safeText}
       </text>
     </svg>
   )
 }
 
 export default function WordmarkCardHero({
-  word = 'ΚΡΗΤΗ ΣΤΗΝ ΚΑΡΔΙΑ',
-  lines = ['ΚΡΗΤΗ ΣΤΗΝ', 'ΚΑΡΔΙΑ'],
+  word = 'ΑΠΟ ΤΙΣ ΡΙΖΕΣ ΣΤΟ ΜΕΛΛΟΝ',
+  lines = ['ΑΠΟ ΤΙΣ ΡΙΖΕΣ', 'ΣΤΟ ΜΕΛΛΟΝ'],
   cards = DEFAULT_CARDS,
 
   note = 'Από το 1949, η Ένωση Κρητών Κορινθίας «Ο Ψηλορείτης» διατηρεί ζωντανή την κρητική παράδοση, τον χορό, τη μουσική και τον πολιτισμό.',
@@ -538,14 +585,20 @@ export default function WordmarkCardHero({
   const rootRef = useRef(null)
   const [ready, setReady] = useState(false)
 
-  // Περιμένει γραμματοσειρά και εικόνες πριν ξεκινήσουν οι animations.
+  // Ασφαλείς γραμμές για την εμφάνιση σε κινητά.
+  const mobileLines =
+    Array.isArray(lines) && lines.length
+      ? lines.filter((line) => line != null && String(line).trim() !== '')
+      : [word]
+
+  // Περιμένει γραμματοσειρά και εικόνες πριν ξεκινήσουν τα animations.
   useEffect(() => {
     let cancelled = false
 
     const fontP = document.fonts
       ? document.fonts.load(
-          '800 200px "Fira Sans Extra Condensed"',
-          'ΚΡΗΤΗ ΣΤΗΝ ΚΑΡΔΙΑ'
+          '800 200px "Manrope"',
+          word
         )
       : Promise.resolve()
 
@@ -575,7 +628,7 @@ export default function WordmarkCardHero({
     return () => {
       cancelled = true
     }
-  }, [cards])
+  }, [cards, word])
 
   // Ελαφριά κίνηση των καρτών ανάλογα με τη θέση του δείκτη.
   useEffect(() => {
@@ -698,8 +751,13 @@ export default function WordmarkCardHero({
         </span>
 
         <span className="wch-narrow">
-          <Line text={lines[0]} d={1.25} />
-          <Line text={lines[1]} d={1.5} />
+          {mobileLines.map((line, index) => (
+            <Line
+              key={index}
+              text={line}
+              d={1.25 + index * 0.25}
+            />
+          ))}
         </span>
 
         <span

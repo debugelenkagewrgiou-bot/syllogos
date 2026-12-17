@@ -1,8 +1,9 @@
+
 "use client";
 
+import { useEffect } from "react";
 import { CounterStrips } from "@/components/ui/counter-strips";
 
-/* Ύψος του navigation σε px. Ρύθμισέ το αν χρειάζεται. */
 const NAV = 84;
 
 const settings = {
@@ -14,7 +15,6 @@ const settings = {
   lean: 8,
 };
 
-// Φωτογραφίες από τον φάκελο public/images/events/
 const photos = [
   "event-01.png",
   "event-02.png",
@@ -47,35 +47,48 @@ const bottom = Array.from({ length: 8 }, (_, i) => photo(i + 9));
 export default function EventsGallery(props) {
   const v = { ...settings, ...props };
 
+  useEffect(() => {
+    if (document.getElementById("psil-events-manrope")) return;
+
+    const link = document.createElement("link");
+    link.id = "psil-events-manrope";
+    link.rel = "stylesheet";
+    link.href =
+      "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap";
+
+    document.head.appendChild(link);
+  }, []);
+
   return (
     <section
       id="drasis"
       lang="el"
-      className="w-full overflow-hidden bg-[#F8F5EC] pb-12 md:pb-16"
+      className="w-full overflow-hidden bg-[#F8F5EC] pb-12 text-[#123C56] md:pb-16"
       style={{
-        /* Όταν πατάς σύνδεσμο προς το #drasis, ο τίτλος μένει κάτω από το navigation */
         scrollMarginTop: NAV,
-        /* Και όταν η ενότητα είναι στην κορυφή της σελίδας */
         paddingTop: NAV + 24,
+        fontFamily: "'Manrope', sans-serif",
       }}
     >
       <div className="mx-auto mb-8 max-w-6xl px-5 text-center">
-        <p className="mb-2 text-sm font-medium uppercase tracking-[0.2em] text-[#9E2638]">
+        <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.22em] text-[#9E2638] md:text-sm">
           Οι στιγμές μας
         </p>
 
-        <h2 className="text-3xl font-semibold tracking-tight text-[#123C56] md:text-5xl">
+        <h2 className="text-[clamp(2rem,5vw,3.5rem)] font-extrabold leading-[1.05] tracking-[-0.055em] text-[#123C56]">
           Από τις εκδηλώσεις μας
         </h2>
 
-        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#17191B]/70 md:text-base">
+        <p className="mx-auto mt-4 max-w-2xl text-sm font-medium leading-7 text-[#17191B]/70 md:text-base">
           Χορός, μουσική, παράδοση και όμορφες στιγμές
           από τη δράση της Ένωσής μας.
         </p>
+
+        <div className="mx-auto mt-5 h-[3px] w-12 rounded-full bg-[#C7A15A]" />
       </div>
 
       <CounterStrips
-        className="h-[68svh] min-h-[420px] w-full bg-[#F8F5EC]"
+        className="h-[58svh] min-h-[340px] w-full bg-[#F8F5EC] md:h-[68svh] md:min-h-[420px]"
         top={top}
         bottom={bottom}
         angle={Number(v.angle)}
@@ -84,6 +97,7 @@ export default function EventsGallery(props) {
         speed={Number(v.speed)}
         drift={Number(v.drift)}
         lean={Number(v.lean)}
+        wheel={false}
       />
     </section>
   );

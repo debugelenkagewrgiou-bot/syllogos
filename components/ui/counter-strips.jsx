@@ -1,8 +1,10 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
 
 const mod = (a, n) => ((a % n) + n) % n;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const BLEED = 12;
 
 export function CounterStrips({
@@ -14,7 +16,7 @@ export function CounterStrips({
   speed = 0.7,
   drift = 24,
   lean = 8,
-  wheel = true,
+  wheel = false,
   tileWidth = "clamp(10rem, 29vw, 28rem)",
   children,
   className,
@@ -30,13 +32,16 @@ export function CounterStrips({
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
     const update = () => setReduced(mq.matches);
+
     update();
     mq.addEventListener("change", update);
+
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  /* Περιμένει τις πρώτες φωτογραφίες κάθε σειράς, και μετά εμφανίζει ομαλά. */
+  /* Περιμένει τις πρώτες φωτογραφίες κάθε σειράς. */
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -59,7 +64,7 @@ export function CounterStrips({
       )
     );
 
-    const timeout = new Promise((res) => setTimeout(res, 3000)); // ασφάλεια
+    const timeout = new Promise((res) => setTimeout(res, 3000));
 
     Promise.race([loaded, timeout]).then(() => {
       if (cancelled) return;
@@ -80,12 +85,16 @@ export function CounterStrips({
     const el = root.current;
     if (!el) return;
 
+    const mobile = window.matchMedia("(max-width: 767px)").matches;
+
     const [upper, lower] = [...el.querySelectorAll("[data-row]")];
+
     if (!upper || !lower) return;
 
     const tracks = [upper, lower].map((r) =>
       r.querySelector("[data-track]")
     );
+
     if (!tracks[0] || !tracks[1]) return;
 
     const state = {
@@ -127,6 +136,7 @@ export function CounterStrips({
 
     const layout = () => {
       const { angle, band } = settings.current;
+
       const w = el.clientWidth;
       const h = el.clientHeight;
 
@@ -145,7 +155,9 @@ export function CounterStrips({
         key === shape &&
         now[0] === sets[0] &&
         now[1] === sets[1]
-      ) return;
+      ) {
+        return;
+      }
 
       shape = key;
       sets = now;
@@ -180,6 +192,7 @@ export function CounterStrips({
         [...t.querySelectorAll("[data-tile]")]
           .map((tile) => {
             const media = tile.querySelector("img,video");
+
             if (!media) return null;
 
             media.style.height = `${least[row]}px`;
@@ -217,39 +230,34 @@ export function CounterStrips({
     let frame = 0;
     let running = false;
     let onScreen = true;
-    let quiet = performance.now() + 1500;
 
     const tick = (now) => {
-      if (!onScreen || (reduced && now > quiet)) {
+      if (!onScreen || !state.visible) {
         running = false;
         return;
       }
 
-      frame = requestAnimationFrame(tick);
-
-      const dt = Math.min((now - then) / 1000, 0.1);
+      const dt = Math.min((now - then) / 1000, 0.05);
       then = now;
 
       const scrolled = window.scrollY - state.lastScroll;
       state.lastScroll = window.scrollY;
 
-      if (!state.visible) return;
-
       const { speed, drift, lean } = settings.current;
 
       push(scrolled * speed);
 
-      if (!state.drag && !reduced) {
+      if (!state.drag && !reduced && !mobile) {
         state.target += drift * state.dir * dt;
       }
 
-      layout();
-
       const before = state.offset;
 
-      state.offset +=
-        (state.target - state.offset) *
-        (reduced ? 1 : 1 - Math.pow(0.9, dt * 60));
+      const easing = mobile
+        ? 1 - Math.pow(0.82, dt * 60)
+        : 1 - Math.pow(0.9, dt * 60);
+
+      state.offset += (state.target - state.offset) * easing;
 
       const velocity = dt
         ? (state.offset - before) / dt
@@ -257,11 +265,12 @@ export function CounterStrips({
 
       const fast = Math.max(0, Math.abs(velocity) - drift * 2);
 
-      const goal = reduced
-        ? 0
-        : Math.sign(velocity) *
-          Math.min(1, fast / 2000) *
-          lean;
+      const goal =
+        reduced || mobile
+          ? 0
+          : Math.sign(velocity) *
+            Math.min(1, fast / 2000) *
+            lean;
 
       state.skew +=
         (goal - state.skew) *
@@ -281,12 +290,15 @@ export function CounterStrips({
       tracks.forEach((track, row) => {
         if (!sets[row]) return;
 
-        track.style.transform =
-          `translate3d(${xs[row]}px, 0, 0) skewX(${state.skew}deg)`;
+        track.style.transform = mobile
+          ? `translate3d(${xs[row]}px, 0, 0)`
+          : `translate3d(${xs[row]}px, 0, 0) skewX(${state.skew}deg)`;
 
-        const leanShift = Math.abs(
-          Math.tan((state.skew * Math.PI) / 180)
-        );
+        const leanShift = mobile
+          ? 0
+          : Math.abs(
+              Math.tan((state.skew * Math.PI) / 180)
+            );
 
         for (const tile of tiles[row]) {
           const start = xs[row] + tile.left;
@@ -294,7 +306,9 @@ export function CounterStrips({
           if (
             start + tile.width < -tile.width ||
             start > cut.w + tile.width
-          ) continue;
+          ) {
+            continue;
+          }
 
           const deep = Math.max(
             room(row, start),
@@ -315,30 +329,44 @@ export function CounterStrips({
           tile.media.style.transform = `scale(${scale})`;
         }
       });
+
+      const needsMotion =
+        Math.abs(state.target - state.offset) > 0.15 ||
+        Math.abs(state.skew) > 0.01 ||
+        (!mobile && !reduced);
+
+      if (needsMotion && onScreen && state.visible) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        running = false;
+      }
     };
 
     const wake = () => {
-      quiet = performance.now() + 1500;
-
-      if (running || !onScreen) return;
+      if (running || !onScreen || !state.visible) return;
 
       running = true;
+      then = performance.now();
+
       frame = requestAnimationFrame(tick);
     };
 
-    const watch = new IntersectionObserver(([entry]) => {
-      onScreen = entry.isIntersecting;
-      if (onScreen) wake();
-    }, { rootMargin: "100px" });
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+
+        if (onScreen) {
+          state.lastScroll = window.scrollY;
+          wake();
+        } else {
+          cancelAnimationFrame(frame);
+          running = false;
+        }
+      },
+      { rootMargin: "100px" }
+    );
 
     watch.observe(el);
-
-    el.addEventListener("pointermove", wake, { passive: true });
-    el.addEventListener("pointerdown", wake, { passive: true });
-    el.addEventListener("wheel", wake, { passive: true });
-
-    window.addEventListener("scroll", wake, { passive: true });
-    window.addEventListener("resize", wake);
 
     const onWheel = (e) => {
       if (!settings.current.wheel) return;
@@ -352,12 +380,17 @@ export function CounterStrips({
             ? el.clientHeight
             : 1;
 
-      push((e.deltaY + e.deltaX) * unit * settings.current.speed);
+      push(
+        (e.deltaY + e.deltaX) *
+          unit *
+          settings.current.speed
+      );
+
       wake();
     };
 
     const onDown = (e) => {
-      if (e.button !== 0) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
 
       state.drag = {
         x: e.clientX,
@@ -374,13 +407,17 @@ export function CounterStrips({
 
       const dx = e.clientX - d.x;
 
-      if (!d.moved && Math.abs(dx) > 6) {
+      if (!d.moved && Math.abs(dx) > 8) {
         d.moved = true;
-        el.setPointerCapture(e.pointerId);
+
+        if (e.pointerType === "mouse") {
+          el.setPointerCapture(e.pointerId);
+        }
       }
 
       if (d.moved) {
         push(d.start - dx - state.target);
+        wake();
       }
     };
 
@@ -388,17 +425,23 @@ export function CounterStrips({
       const d = state.drag;
       state.drag = null;
 
-      if (el.hasPointerCapture(e.pointerId)) {
+      if (
+        e.pointerType === "mouse" &&
+        el.hasPointerCapture(e.pointerId)
+      ) {
         el.releasePointerCapture(e.pointerId);
       }
 
       if (d?.moved) {
-        el.addEventListener(
-          "click",
-          (c) => c.preventDefault(),
-          { capture: true, once: true }
-        );
+        const preventClick = (c) => c.preventDefault();
+
+        el.addEventListener("click", preventClick, {
+          capture: true,
+          once: true,
+        });
       }
+
+      wake();
     };
 
     const io = new IntersectionObserver(([entry]) => {
@@ -411,9 +454,38 @@ export function CounterStrips({
           video.pause();
         }
       }
+
+      if (state.visible) {
+        state.lastScroll = window.scrollY;
+        wake();
+      } else {
+        cancelAnimationFrame(frame);
+        running = false;
+      }
     });
 
     io.observe(el);
+
+    const onScroll = () => {
+      if (!mobile) {
+        wake();
+        return;
+      }
+
+      if (onScreen && state.visible) {
+        push((window.scrollY - state.lastScroll) * settings.current.speed);
+        state.lastScroll = window.scrollY;
+        wake();
+      }
+    };
+
+    const onResize = () => {
+      layout();
+      wake();
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
 
     el.addEventListener("wheel", onWheel, { passive: false });
     el.addEventListener("pointerdown", onDown);
@@ -421,19 +493,24 @@ export function CounterStrips({
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
 
+    const ro = new ResizeObserver(() => {
+      layout();
+      wake();
+    });
+
+    ro.observe(el);
+
     wake();
 
     return () => {
       cancelAnimationFrame(frame);
+
       watch.disconnect();
       io.disconnect();
+      ro.disconnect();
 
-      el.removeEventListener("pointermove", wake);
-      el.removeEventListener("pointerdown", wake);
-      el.removeEventListener("wheel", wake);
-
-      window.removeEventListener("scroll", wake);
-      window.removeEventListener("resize", wake);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
 
       el.removeEventListener("wheel", onWheel);
       el.removeEventListener("pointerdown", onDown);
@@ -451,6 +528,7 @@ export function CounterStrips({
       style={{
         opacity: ready ? 1 : 0,
         transition: "opacity .8s ease",
+        contain: "layout paint",
       }}
     >
       <Row items={top} place="top" tileWidth={tileWidth} gap={gap} />
@@ -473,7 +551,7 @@ function Row({ items, place, tileWidth, gap }) {
     const el = box.current;
     if (!el) return;
 
-    const ro = new ResizeObserver(() => {
+    const update = () => {
       const set = el.querySelector("[data-track] > *");
 
       if (!set?.offsetWidth) return;
@@ -481,9 +559,13 @@ function Row({ items, place, tileWidth, gap }) {
       setCopies(
         Math.max(2, Math.ceil(el.offsetWidth / set.offsetWidth) + 1)
       );
-    });
+    };
+
+    const ro = new ResizeObserver(update);
 
     ro.observe(el);
+    update();
+
     return () => ro.disconnect();
   }, []);
 
@@ -533,7 +615,6 @@ function Tile({ item: it, bottom, width, gap, hidden }) {
       muted
       loop
       playsInline
-      autoPlay
       preload="metadata"
       className={fit}
     />
@@ -543,6 +624,7 @@ function Tile({ item: it, bottom, width, gap, hidden }) {
       alt={hidden ? "" : it.alt ?? it.title ?? ""}
       draggable={false}
       decoding="async"
+      loading="lazy"
       className={fit}
     />
   );
@@ -550,18 +632,18 @@ function Tile({ item: it, bottom, width, gap, hidden }) {
   const label = (it.title || it.meta) && (
     <div
       aria-hidden="true"
-      className={`pointer-events-none absolute left-3 rounded-[3px] bg-popover px-2 py-1.5 text-popover-foreground opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 ${
+      className={`pointer-events-none absolute left-3 rounded-md border border-[#C7A15A]/30 bg-[#123C56]/90 px-2 py-1.5 text-[#F8F5EC] opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 ${
         bottom ? "bottom-3" : "top-3"
       }`}
     >
       {it.title && (
-        <span className="block text-[12px] leading-[14px] font-bold whitespace-nowrap uppercase">
+        <span className="block text-[12px] leading-[14px] font-extrabold whitespace-nowrap uppercase tracking-wide">
           {it.title}
         </span>
       )}
 
       {it.meta && (
-        <span className="mt-0.5 block text-[10px] leading-[12px] whitespace-nowrap uppercase opacity-60">
+        <span className="mt-0.5 block text-[10px] leading-[12px] font-medium whitespace-nowrap uppercase tracking-wider text-[#C7A15A]">
           {it.meta}
         </span>
       )}
@@ -579,7 +661,7 @@ function Tile({ item: it, bottom, width, gap, hidden }) {
     "data-tile": "",
     style: { width, marginRight: gap || -1 },
     className:
-      "group relative block h-full shrink-0 overflow-hidden bg-muted",
+      "group relative block h-full shrink-0 overflow-hidden bg-[#123C56]",
   };
 
   return it.href && !hidden ? (
